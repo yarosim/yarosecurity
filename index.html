@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://formsubmit.co; form-action 'self' https://formsubmit.co https://buy.stripe.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>YaRo Security — Autonomous Security & Compliance Services</title>
 <meta name="description" content="AI-powered compliance gap analysis in 48 hours, managed compliance, agent governance, and autonomous operations services.">
@@ -189,5 +192,28 @@
   YaRo Security · Autonomous security & revenue operations · Services delivered within stated timelines of intake completion.<br>
   <a href="mailto:pnsgloballlc@gmail.com">Contact</a>
 </footer>
+
+<!-- free-hook: email capture -> /free/ -->
+<section id="free-hook" style="max-width:720px;margin:2rem auto;padding:1.25rem;border:2px solid #2b6cb0;border-radius:10px">
+<h2 style="margin-top:0">Free: CMMC / NIST 800-171 self-check sample</h2>
+<p>The first section of our NIST SP 800-171 Rev 2 self-assessment checklist, free.</p>
+<form action="https://formsubmit.co/pnsgloballlc@gmail.com" method="POST">
+<input type="hidden" name="_subject" value="[SIGNUP] yarosecurity">
+<input type="hidden" name="_next" value="https://yarosim.github.io/yarosecurity/free/">
+<input type="hidden" name="_template" value="table">
+<input type="hidden" name="source" value="yarosecurity">
+<input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+<label>Email <input type="email" name="email" required autocomplete="email"></label>
+<button type="submit">Send me the free sample</button>
+</form>
+<p style="font-size:.85em">We use your email only to send this and occasional updates about this product. Unsubscribe any time by replying "stop".</p>
+</section>
+
+<!-- ux-forms v1 -->
+<section id="feedback" aria-label="Signup and feedback" style="max-width:960px;margin:32px auto;padding:20px;border-top:1px solid #8884;font:16px/1.5 system-ui,sans-serif">
+<form class="ux-feedback" action="https://formsubmit.co/pnsgloballlc@gmail.com" method="POST" aria-label="Feedback" style="margin-top:16px">
+<input type="hidden" name="_subject" value="[FEEDBACK] yarosecurity"><input type="hidden" name="_captcha" value="false"><input type="hidden" name="_template" value="table"><input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off"><input type="hidden" name="_next" value="https://yarosim.github.io/yarosecurity/?feedback=thanks">
+<label for="ux-fb-msg"><strong>Feedback?</strong> Tell us what would make this more useful.</label><br><textarea id="ux-fb-msg" name="message" required rows="3" style="width:100%;max-width:560px;padding:10px;border:1px solid #555;border-radius:6px"></textarea><br><label for="ux-fb-email">Email (optional)</label> <input id="ux-fb-email" type="email" name="email" style="padding:8px;border:1px solid #555;border-radius:6px"> <button type="submit" style="padding:10px 16px;border:0;border-radius:6px;background:#1a56db;color:#fff;font-weight:700;cursor:pointer">Send feedback</button></form>
+</section>
 </body>
 </html>
