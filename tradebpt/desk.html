@@ -69,15 +69,18 @@
     <div class="body" data-tab-panel="agents">
       <h2 id="agents-title" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden">Paper agents</h2>
       <div class="agent-layout">
-        <article class="tile" id="mod-scanner"><b>SCANNER <i class="dot idle"></i></b><span data-detail>waiting</span></article>
+        <article class="tile" id="mod-scanner"><b>1 SCANNER <i class="dot idle"></i></b><span data-detail>flags only</span></article>
         <div class="orb-wrap" style="grid-row: span 3"><div class="orb" aria-hidden="true"><i></i></div></div>
-        <article class="tile" id="mod-sniper"><b>SNIPER <i class="dot idle"></i></b><span data-detail>disarmed</span></article>
-        <article class="tile" id="mod-rug"><b>RUG CHECK <i class="dot idle"></i></b><span data-detail>heuristic</span></article>
-        <article class="tile" id="mod-executor"><b>EXECUTOR <i class="dot idle"></i></b><span data-detail>manual only</span></article>
-        <article class="tile" id="mod-stop"><b>STOP GUARD <i class="dot idle"></i></b><span data-detail>disarmed</span></article>
-        <article class="tile" id="mod-tp"><b>TAKE PROFIT <i class="dot idle"></i></b><span data-detail>disarmed</span></article>
+        <article class="tile" id="mod-sizer"><b>3 SIZER <i class="dot idle"></i></b><span data-detail>24–37% then cap</span></article>
+        <article class="tile" id="mod-rug"><b>2 RUG CHECK <i class="dot idle"></i></b><span data-detail>unknown fails</span></article>
+        <article class="tile" id="mod-executor"><b>4 EXECUTOR <i class="dot idle"></i></b><span data-detail>slippage cap 2%</span></article>
+        <article class="tile" id="mod-logger"><b>5 LOGGER <i class="dot idle"></i></b><span data-detail>no reason, no trade</span></article>
+        <article class="tile" id="mod-equity"><b>6 EQUITY <i class="dot idle"></i></b><span data-detail>updates on close</span></article>
       </div>
       <p class="logline" id="log-line">Log is empty.</p>
+      <p id="size-compare" class="muted">Uncapped and capped size show here after a sizer pass.</p>
+      <p class="muted">Locked risk gate: −4% daily loss cut, 25% max position, 120 trades in 30 days. Not editable.</p>
+      <ul id="rejected-list"></ul>
     </div>
     <div class="body" data-tab-panel="rules" hidden>
       <form id="rules-form" class="rules">
@@ -109,6 +112,7 @@
       <p id="cfg-note" class="muted">COPY is the paper dollars per bot entry. It does not follow a wallet. Stops run only while a bot is armed and this tab is open.</p>
     </div>
     <div class="body" data-tab-panel="log" hidden>
+      <button type="button" class="btn ghost" id="export-log">Export log</button>
       <ol class="log-list" id="log-list"></ol>
     </div>
   </section>
@@ -247,6 +251,7 @@
     <p><button type="button" class="btn ghost" id="onboard-back">Back</button> <button type="button" class="btn ghost" id="onboard-skip">Skip</button></p>
   </div>
 </div>
+<script src="pipeline.js"></script>
 <script src="config.js"></script>
 <script src="app.js"></script>
 <script src="vendor/lightweight-charts.standalone.production.js"></script>
