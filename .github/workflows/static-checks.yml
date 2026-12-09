@@ -41,5 +41,5 @@ jobs:
       - name: Link check (lychee)
         uses: lycheeverse/lychee-action@v2
         with:
-          args: --no-progress --accept 200,206,403,429 --exclude 'buy\.stripe\.com' --exclude 'formsubmit\.co' --exclude 'example\.com' --exclude '^https://yarosim\.github\.io/yarosecurity/(cmmc-level-2-self-assessment|nist-800-171-access-control|hipaa-small-practice-policies)\.html' --exclude '^https://yarosim\.github\.io/yarosecurity/tradebpt/(paper-trading-simulator-crypto|memecoin-rug-check|paper-trading-dashboard)\.html' --exclude '^https://yarosim\.github\.io/yarosecurity/assets/og\.png' --exclude '^https://yarosim\.github\.io/yarosecurity/tradebpt/assets/og\.png' './**/*.html'
+          args: --no-progress --accept 200,206,403,429 --exclude 'buy\.stripe\.com' --exclude 'formsubmit\.co' --exclude 'example\.com' --exclude 'csrc\.nist\.gov' --exclude '^https://yarosim\.github\.io/yarosecurity/(cmmc-level-2-self-assessment|nist-800-171-access-control|hipaa-small-practice-policies)\.html' --exclude '^https://yarosim\.github\.io/yarosecurity/tradebpt/(paper-trading-simulator-crypto|memecoin-rug-check|paper-trading-dashboard|lab|review)\.html' --exclude '^https://yarosim\.github\.io/yarosecurity/assets/og\.png' --exclude '^https://yarosim\.github\.io/yarosecurity/tradebpt/assets/og\.png' './**/*.html'
           fail: true

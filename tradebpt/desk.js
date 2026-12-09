@@ -13,7 +13,9 @@
     series: null,
     tf: "5",
     modules: {},
-    sources: { scan: "", pairs: "", tape: "" }
+    sources: { scan: "", pairs: "", tape: "" },
+    rugByMint: {},
+    rejected: []
   };
 
   function defaultBot(id) {
@@ -277,7 +279,9 @@
     return { ok: true, price: price, impact: impact };
   }
 
-  function paperBuy(row, usd, botId, manual) {
+  function paperBuy(row, usd, botId, manual, reason) {
+    var why = String(reason || (manual ? "manual paper buy from the chart" : "")).trim();
+    if (!why) throw new Error("no reason, no trade");
     var bot = state.bots.filter(function (b) { return b.id === botId; })[0] || activeBot();
     if (!row || !(row.price > 0)) throw new Error("No live price for that token.");
     if (state.positions.some(function (p) { return p.pair === row.pairAddress; })) throw new Error("That pair already has an open paper position.");
@@ -306,7 +310,7 @@
       bot: manual ? "manual" : bot.id
     });
     state.fills.push({ id: id, t: Date.now(), side: "buy", symbol: row.symbol, usd: spend, price: px, pair: row.pairAddress, bot: manual ? "manual" : bot.id, pnl: null, impact: quote.impact });
-    log((manual ? "Manual" : bot.name) + " simulated buy " + row.symbol + " " + compactUsd(spend) + " at " + formatPx(px) + " after " + (quote.impact * 100).toFixed(2) + "% modeled slippage.");
+    log(why + " Opened " + row.symbol + " for " + compactUsd(spend) + " at " + formatPx(px) + ".");
     rememberEquity();
     save();
   }
@@ -338,6 +342,8 @@
       impact: quote.impact
     });
     log("Simulated sell " + pos.symbol + " at " + formatPx(quote.price) + " (" + (reason || "close") + ") " + compactUsd(pnl) + ".");
+    if (pnl < 0) state.realizedLossToday = (state.realizedLossToday || 0) + Math.abs(pnl);
+    setModule("equity", "live", "curve updated");
     rememberEquity();
     save();
   }
@@ -368,36 +374,75 @@
   }
 
   function runBots() {
+    var pipe = window.TraderFloPipeline;
+    if (!pipe) return;
+    if (!allows("pro")) {
+      ["scanner", "rug", "sizer", "executor", "logger", "equity"].forEach(function (id) {
+        setModule(id, "idle", "read-only");
+      });
+      return;
+    }
     var armed = state.bots.filter(botRunnable);
     if (!armed.length) {
-      setModule("sniper", "idle", allows("pro") ? "disarmed" : "Pro");
-      setModule("executor", "idle", "manual only");
+      setModule("executor", "idle", "disarmed");
       return;
     }
     var held = {};
-    state.positions.forEach(function (p) { held[p.pair] = true; });
-    var bought = 0;
+    state.positions.forEach(function (pos) { held[pos.pair] = true; });
+    var monthTrades = state.fills.filter(function (fill) { return Date.now() - fill.t < 30 * 86400000; }).length;
     armed.forEach(function (bot) {
-      var pick = null;
       for (var i = 0; i < ui.rows.length; i++) {
         var row = ui.rows[i];
-        if (!row.pairAddress || held[row.pairAddress]) continue;
-        if (state.blocked.indexOf(row.pairAddress) >= 0) continue;
-        if (!evaluate(row, bot).ok) continue;
-        pick = row;
-        break;
-      }
-      if (!pick) return;
-      try {
-        paperBuy(pick, bot.copy, bot.id, false);
-        held[pick.pairAddress] = true;
-        bought++;
-      } catch (err) {
-        log(bot.name + " skipped: " + err.message);
+        if (!row.pairAddress || held[row.pairAddress] || state.blocked.indexOf(row.pairAddress) >= 0) continue;
+        if (row.tokenAddress && !ui.rugByMint[row.tokenAddress]) lookupRug(row.tokenAddress);
+        var book = {
+          cash: state.cash,
+          dayStartEquity: state.dayStartEquity || state.startBalance,
+          realizedLossToday: state.realizedLossToday || 0,
+          tradesThisMonth: monthTrades,
+          log: []
+        };
+        var result = pipe.run(row, row.tokenAddress ? ui.rugByMint[row.tokenAddress] : null, book, {
+          stopFraction: (bot.sl || 20) / 100,
+          minLiquidity: bot.minLiq,
+          top10MaxPct: bot.top10MaxPct == null ? 40 : bot.top10MaxPct,
+          bandMin: (bot.bandMin == null ? 24 : bot.bandMin) / 100,
+          bandMax: (bot.bandMax == null ? 37 : bot.bandMax) / 100,
+          maxSlippage: Math.min((bot.maxSlip || 2) / 100, pipe.RISK_GATE.maxSlippage),
+          volumeSpikePct: 8
+        });
+        book.log.forEach(function (entry) { log(entry.stage + ": " + entry.reason); });
+        setModule("scanner", result.flagged === false ? "idle" : "live", result.flagged === false ? "no flag" : "flagged");
+        setModule("logger", "live", "reason on every line");
+        if (result.rejected) {
+          setModule("rug", "warn", "rejected");
+          if (!ui.rejected.some(function (item) { return item.symbol === row.symbol; })) ui.rejected.unshift({ symbol: row.symbol, reasons: result.reasons });
+          if (ui.rejected.length > 12) ui.rejected.length = 12;
+          continue;
+        }
+        if (result.sized) {
+          setModule("sizer", "live", "uncapped " + compactUsd(result.sized.uncapped) + " / capped " + compactUsd(result.sized.capped));
+          var note = document.getElementById("size-compare");
+          if (note) note.textContent = "Uncapped " + compactUsd(result.sized.uncapped) + ". Capped " + compactUsd(result.sized.capped) + ".";
+        }
+        if (result.skipped) {
+          setModule("executor", "warn", "slippage skip");
+          continue;
+        }
+        if (result.open) {
+          try {
+            paperBuy(row, result.spend, bot.id, false, result.reason);
+            held[row.pairAddress] = true;
+            setModule("executor", "live", "opened");
+            setModule("equity", "live", "waits for the close");
+          } catch (err) {
+            setModule("logger", "warn", err.message);
+            log(err.message);
+          }
+          return;
+        }
       }
     });
-    setModule("sniper", "live", bought ? bought + " paper entries" : "no pass this pass");
-    setModule("executor", bought ? "live" : "idle", bought ? bought + " fills" : "no fill");
   }
 
   function normalizeDex(pair) {
@@ -687,6 +732,7 @@
     try {
       var cached = JSON.parse(sessionStorage.getItem(key) || "null");
       if (cached && Date.now() - cached.at < 10 * 60 * 1000 && cached.data) {
+        ui.rugByMint[mint] = cached.data;
         renderRug(cached.data, "Cached RugCheck report. Not a guarantee.");
         setModule("rug", "live", "cached " + (cached.data.score_normalised != null ? cached.data.score_normalised : ""));
         return;
@@ -694,6 +740,7 @@
     } catch (e) { /* ignore */ }
     renderRug(null, "Loading one RugCheck report…");
     fetchJson("https://api.rugcheck.xyz/v1/tokens/" + encodeURIComponent(mint) + "/report").then(function (data) {
+      ui.rugByMint[mint] = data;
       try { sessionStorage.setItem(key, JSON.stringify({ at: Date.now(), data: data })); } catch (e) { /* ignore */ }
       renderRug(data, "RugCheck public report for this mint. Informational, not a guarantee.");
       setModule("rug", data && data.rugged ? "warn" : "live", "score " + (data.score_normalised != null ? data.score_normalised : data.score));
@@ -1146,10 +1193,10 @@
     var names = [
       ["scanner", "SCANNER"],
       ["rug", "RUG CHECK"],
-      ["sniper", "SNIPER"],
+      ["sizer", "SIZER"],
       ["executor", "EXECUTOR"],
-      ["stop", "STOP GUARD"],
-      ["tp", "TAKE PROFIT"]
+      ["logger", "LOGGER"],
+      ["equity", "EQUITY"]
     ];
     names.forEach(function (pair) {
       var mod = ui.modules[pair[0]] || { mode: "idle", detail: "waiting" };
@@ -1161,6 +1208,15 @@
     });
     var latest = state.log[0];
     document.getElementById("log-line").textContent = latest ? clock(latest.t) + "  " + latest.message : "Log is empty. Manual buys and the paper bot write here.";
+    var rejected = document.getElementById("rejected-list");
+    if (rejected) {
+      rejected.replaceChildren();
+      ui.rejected.forEach(function (item) {
+        var li = document.createElement("li");
+        li.textContent = item.symbol + " rejected: " + item.reasons.join("; ");
+        rejected.appendChild(li);
+      });
+    }
     var list = document.getElementById("log-list");
     list.replaceChildren();
     state.log.slice(0, 80).forEach(function (item) {
@@ -1248,8 +1304,48 @@
     });
   }
 
+  var openTicket = null;
+
+  function showTicket(ticket) {
+    openTicket = ticket;
+    var box = document.getElementById("ticket-box");
+    if (!box) return;
+    box.hidden = false;
+    document.getElementById("ticket-status").textContent = ticket.status;
+    document.getElementById("ticket-detail").textContent = ticket.symbol + " limit " + ticket.limit + " qty " + ticket.qty + ". Fee " + ticket.fee.toFixed(4) + ". Spend " + ticket.spend.toFixed(2) + " vs cap " + ticket.cap + ". " + (ticket.reason || "");
+    if (window.TraderFloStore) window.TraderFloStore.put("tickets", ticket).catch(function () {});
+  }
+
+  function proposeTicket() {
+    var msg = document.getElementById("trade-msg");
+    if (!ui.selected || !(ui.selected.price > 0)) {
+      msg.textContent = "Select a pair with a live price.";
+      return;
+    }
+    var usd = Number(document.getElementById("manual-usd").value);
+    var px = ui.selected.price;
+    var qty = usd / px;
+    var ticket = window.TraderFloTickets.propose({
+      symbol: ui.selected.symbol,
+      side: "buy",
+      limit: String(px),
+      qty: String(qty),
+      tick: px >= 1 ? "0.01" : "0.00000001",
+      step: "0.0001",
+      feeRate: (activeBot().buyFee || 0) / 100,
+      cap: usd,
+      minNotional: 1
+    });
+    showTicket(ticket);
+    msg.textContent = ticket.status === "rejected" ? ticket.reason : "Ticket is waiting for a single approval. It expires 60 seconds after approval.";
+  }
+
   function manualBuy() {
     var msg = document.getElementById("trade-msg");
+    if (window.TraderFlo && window.TraderFlo.allows("pro")) {
+      proposeTicket();
+      return;
+    }
     if (!ui.selected || ui.selected.major) {
       msg.textContent = "Select a Solana pair from the scanner or new-pool list.";
       return;
@@ -1349,8 +1445,58 @@
   });
   document.getElementById("rules-form").addEventListener("change", function () { readBotForm(); renderScanner(); });
   document.getElementById("paper-buy").addEventListener("click", manualBuy);
+  var approveBtn = document.getElementById("ticket-approve");
+  if (approveBtn) approveBtn.addEventListener("click", function () {
+    if (!openTicket) return;
+    var result = window.TraderFloTickets.approve(openTicket, Date.now());
+    document.getElementById("trade-msg").textContent = result.ok ? "Approved once. Submit the simulated fill before it expires." : result.error;
+    if (openTicket) showTicket(openTicket);
+  });
+  var submitBtn = document.getElementById("ticket-submit");
+  if (submitBtn) submitBtn.addEventListener("click", function () {
+    if (!openTicket) return;
+    var before = state.cash;
+    var result = window.TraderFloTickets.submit(openTicket, { price: ui.selected && ui.selected.price, liq: ui.selected && ui.selected.liq }, Date.now());
+    if (result.ok && (openTicket.status === "filled" || openTicket.status === "partially filled")) {
+      var spent = Number(openTicket.filledQty) * Number(openTicket.fillPrice);
+      try {
+        paperBuy(ui.selected, spent, activeBot().id, false, "approved ticket " + openTicket.id);
+        openTicket.expectedDelta = -(spent + Number(openTicket.fee || 0));
+        openTicket.actualDelta = state.cash - before;
+        openTicket.pnl = openTicket.actualDelta;
+      } catch (err) {
+        openTicket.status = "unresolved";
+        document.getElementById("trade-msg").textContent = err.message + " Not retried.";
+      }
+    } else if (!result.ok) {
+      document.getElementById("trade-msg").textContent = result.error || openTicket.status;
+    }
+    showTicket(openTicket);
+    render();
+  });
+  var cancelBtn = document.getElementById("ticket-cancel");
+  if (cancelBtn) cancelBtn.addEventListener("click", function () {
+    if (!openTicket) return;
+    window.TraderFloTickets.cancel(openTicket);
+    showTicket(openTicket);
+  });
   document.getElementById("paper-sell").addEventListener("click", manualClose);
   document.getElementById("export-fills").addEventListener("click", exportFills);
+  var exportLog = document.getElementById("export-log");
+  if (exportLog) exportLog.addEventListener("click", function () {
+    var lines = ["time,stage,reason"].concat(state.log.map(function (item) {
+      return new Date(item.t).toISOString() + "," + JSON.stringify(item.message);
+    }));
+    var blob = new Blob([lines.join("\n")], { type: "text/csv" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "traderflo-pipeline-log.csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  });
   document.getElementById("reset-paper").addEventListener("click", function () {
     if (!window.confirm("Reset this browser's paper session? Open paper positions and the log on this device will be cleared.")) return;
     var bankroll = Number(document.getElementById("cfg-bankroll").value);
@@ -1372,9 +1518,9 @@
       loadChart(true);
     });
   });
-  document.getElementById("major-btc").addEventListener("click", function () { loadMajorCandles("BTC"); });
-  document.getElementById("major-eth").addEventListener("click", function () { loadMajorCandles("ETH"); });
-  document.getElementById("major-sol").addEventListener("click", function () { loadMajorCandles("SOL"); });
+  document.getElementById("major-btc").addEventListener("click", function () { loadMajorCandles("BTC"); connectBook("BTC-USD"); });
+  document.getElementById("major-eth").addEventListener("click", function () { loadMajorCandles("ETH"); connectBook("ETH-USD"); });
+  document.getElementById("major-sol").addEventListener("click", function () { loadMajorCandles("SOL"); connectBook("SOL-USD"); });
   document.querySelectorAll("[data-preset]").forEach(function (btn) {
     btn.addEventListener("click", function () { applyPreset(btn.getAttribute("data-preset")); });
   });
@@ -1484,6 +1630,45 @@
   }
 
   document.querySelectorAll(".panel .body").forEach(function (el) { el.tabIndex = 0; });
+  var bookSocket = null;
+  function connectBook(product) {
+    var note = document.getElementById("book-note");
+    if (!note) return;
+    if (bookSocket) {
+      try { bookSocket.close(); } catch (e) { /* ignore */ }
+    }
+    note.textContent = "Connecting to the Coinbase public feed for " + product + ".";
+    try {
+      bookSocket = new WebSocket("wss://ws-feed.exchange.coinbase.com");
+    } catch (err) {
+      note.textContent = "The public book feed is unavailable in this browser.";
+      return;
+    }
+    bookSocket.onerror = function () { note.textContent = "The Coinbase public feed did not connect."; };
+    bookSocket.onopen = function () {
+      bookSocket.send(JSON.stringify({ type: "subscribe", product_ids: [product], channels: ["ticker", "matches"] }));
+    };
+    bookSocket.onmessage = function (event) {
+      var msg;
+      try { msg = JSON.parse(event.data); } catch (e) { return; }
+      if (msg.type === "ticker") {
+        var bid = document.getElementById("book-bid");
+        var ask = document.getElementById("book-ask");
+        if (bid) bid.textContent = msg.best_bid || "—";
+        if (ask) ask.textContent = msg.best_ask || "—";
+        note.textContent = "Live top of book for " + product + ".";
+      }
+      if (msg.type === "match" || msg.type === "last_match") {
+        var list = document.getElementById("book-trades");
+        if (!list) return;
+        var li = document.createElement("li");
+        li.textContent = (msg.side || "") + " " + (msg.size || "") + " @ " + (msg.price || "");
+        list.insertBefore(li, list.firstChild);
+        while (list.children.length > 8) list.removeChild(list.lastChild);
+      }
+    };
+  }
+
   render();
   if (localStorage.getItem("traderflo_intro_v1") !== "done") document.getElementById("onboard").hidden = false;
   cycle();

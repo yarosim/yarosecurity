@@ -30,6 +30,6 @@ An empty string makes the button say "Coming soon" and open a contact email.
 
 Plan checks run in the browser only. `?plan=pro` and `?plan=elite` store the tier in `localStorage` and show a welcome message. `?plan=free` clears it. This is a soft gate so a static site can demonstrate tiers. It is not access control. Real entitlement checks would need a backend that verifies the Stripe subscription.
 
-Journal CSV export is available on the free tier. Pro adds one paper bot, alerts, and the SMA backtest. Elite adds two more bot configs and the other backtest rules.
+Journal CSV export is available on the free tier. The paper bot is a six-stage pipeline (scanner, rug check, sizer, executor, logger, equity). The scanner can only flag. Free shows that pipeline read-only. Pro runs one bot. Elite runs three. A locked risk gate caps size at a 4% daily loss, 25% of balance, and 120 trades in 30 days.
 
 Charts on the desk use TradingView Lightweight Charts 4.2.0 (Apache-2.0, see `tradebpt/vendor/lightweight-charts.LICENSE.txt`). The desk font is JetBrains Mono (SIL Open Font License, see `tradebpt/fonts/OFL.txt`).

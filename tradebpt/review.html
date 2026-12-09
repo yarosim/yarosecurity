@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Daily review · TraderFlo</title>
+<meta name="description" content="Paper daily review: realized P&amp;L, open positions, fees, failed orders, and cash reconciliation.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TraderFlo">
+<meta property="og:title" content="Daily review · TraderFlo">
+<meta property="og:description" content="Paper daily review for TraderFlo. Simulated fills only.">
+<meta property="og:url" content="https://yarosim.github.io/yarosecurity/tradebpt/review.html">
+<link rel="canonical" href="https://yarosim.github.io/yarosecurity/tradebpt/review.html">
+<meta property="og:image" content="https://yarosim.github.io/yarosecurity/tradebpt/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://yarosim.github.io/yarosecurity/tradebpt/assets/og.png">
+<meta name="twitter:title" content="Daily review · TraderFlo">
+<meta name="twitter:description" content="Paper daily review for TraderFlo. Simulated fills only.">
+<meta name="theme-color" content="#070b12">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap bar">
+<a class="logo" href="index.html">TraderFlo <span>by Yaro Security</span></a>
+<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+<nav id="site-nav" class="nav" aria-label="Primary"><a href="desk.html">Desk</a><a href="lab.html">Lab</a><a href="review.html" aria-current="page">Review</a><a href="pricing.html">Pricing</a></nav>
+<span class="plan-pill" data-plan-pill>Free</span>
+</div></header>
+<p class="wrap disclaimer"><strong>Simulated.</strong> This review adds up paper tickets stored in this browser. It is not a brokerage statement.</p>
+<main id="main" class="wrap">
+<h1>Daily review</h1>
+<p id="review-gate" class="gate" hidden>Daily review is a Pro feature. <a href="pricing.html">See plans</a>.</p>
+<p class="fine">A snapshot is written when the UTC date changes while a TraderFlo tab is open. Nothing runs after you close the tab.</p>
+<div class="stats">
+<div class="stat"><span>Realized P&amp;L</span><b id="review-pnl">—</b></div>
+<div class="stat"><span>Open positions</span><b id="review-open">—</b></div>
+<div class="stat"><span>Fees</span><b id="review-fees">—</b></div>
+<div class="stat"><span>Failed or rejected</span><b id="review-failed">—</b></div>
+<div class="stat"><span>Cash change</span><b id="review-cash">—</b></div>
+</div>
+<p id="review-recon"></p>
+<table class="cards"><thead><tr><th>Symbol</th><th>Status</th><th>Fee</th><th>P&amp;L</th><th>Reason</th></tr></thead><tbody id="review-body"></tbody></table>
+</main>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script src="store.js"></script>
+<script src="schedule.js"></script>
+<script src="review.js"></script>
+<script src="../utm.js"></script>
+</body>
+</html>

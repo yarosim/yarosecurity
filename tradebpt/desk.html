@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://s3.tradingview.com https://www.tradingview.com; connect-src 'self' https://api.coingecko.com https://api.kraken.com https://api.exchange.coinbase.com https://api.dexscreener.com https://api.geckoterminal.com https://api.rugcheck.xyz https://formsubmit.co; form-action 'self' https://formsubmit.co https://buy.stripe.com; frame-src https://www.tradingview-widget.com https://www.tradingview.com https://s.tradingview.com; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://s3.tradingview.com https://www.tradingview.com; connect-src 'self' https://api.coingecko.com https://api.kraken.com https://api.exchange.coinbase.com https://api.dexscreener.com https://api.geckoterminal.com https://api.rugcheck.xyz https://api.hyperliquid.xyz https://formsubmit.co wss://ws-feed.exchange.coinbase.com wss://ws.kraken.com; worker-src 'self'; form-action 'self' https://formsubmit.co https://buy.stripe.com; frame-src https://www.tradingview-widget.com https://www.tradingview.com https://s.tradingview.com; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Trading desk · TraderFlo by Yaro Security</title>
 <meta name="description" content="Paper-trading desk for retail traders. Live public market data, simulated fills, and a RugCheck lookup. Not financial advice.">
@@ -44,6 +44,8 @@
     <details class="menu">
       <summary>Pages</summary>
       <nav aria-label="Site">
+        <a href="lab.html">Lab</a>
+        <a href="review.html">Review</a>
         <a href="index.html">Home</a>
         <a href="calculators.html">Calculators</a>
         <a href="backtest.html">Backtest</a>
@@ -69,15 +71,18 @@
     <div class="body" data-tab-panel="agents">
       <h2 id="agents-title" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden">Paper agents</h2>
       <div class="agent-layout">
-        <article class="tile" id="mod-scanner"><b>SCANNER <i class="dot idle"></i></b><span data-detail>waiting</span></article>
+        <article class="tile" id="mod-scanner"><b>1 SCANNER <i class="dot idle"></i></b><span data-detail>flags only</span></article>
         <div class="orb-wrap" style="grid-row: span 3"><div class="orb" aria-hidden="true"><i></i></div></div>
-        <article class="tile" id="mod-sniper"><b>SNIPER <i class="dot idle"></i></b><span data-detail>disarmed</span></article>
-        <article class="tile" id="mod-rug"><b>RUG CHECK <i class="dot idle"></i></b><span data-detail>heuristic</span></article>
-        <article class="tile" id="mod-executor"><b>EXECUTOR <i class="dot idle"></i></b><span data-detail>manual only</span></article>
-        <article class="tile" id="mod-stop"><b>STOP GUARD <i class="dot idle"></i></b><span data-detail>disarmed</span></article>
-        <article class="tile" id="mod-tp"><b>TAKE PROFIT <i class="dot idle"></i></b><span data-detail>disarmed</span></article>
+        <article class="tile" id="mod-sizer"><b>3 SIZER <i class="dot idle"></i></b><span data-detail>24–37% then cap</span></article>
+        <article class="tile" id="mod-rug"><b>2 RUG CHECK <i class="dot idle"></i></b><span data-detail>unknown fails</span></article>
+        <article class="tile" id="mod-executor"><b>4 EXECUTOR <i class="dot idle"></i></b><span data-detail>slippage cap 2%</span></article>
+        <article class="tile" id="mod-logger"><b>5 LOGGER <i class="dot idle"></i></b><span data-detail>no reason, no trade</span></article>
+        <article class="tile" id="mod-equity"><b>6 EQUITY <i class="dot idle"></i></b><span data-detail>updates on close</span></article>
       </div>
       <p class="logline" id="log-line">Log is empty.</p>
+      <p id="size-compare" class="muted">Uncapped and capped size show here after a sizer pass.</p>
+      <p class="muted">Locked risk gate: −4% daily loss cut, 25% max position, 120 trades in 30 days. Not editable.</p>
+      <ul id="rejected-list"></ul>
     </div>
     <div class="body" data-tab-panel="rules" hidden>
       <form id="rules-form" class="rules">
@@ -109,6 +114,7 @@
       <p id="cfg-note" class="muted">COPY is the paper dollars per bot entry. It does not follow a wallet. Stops run only while a bot is armed and this tab is open.</p>
     </div>
     <div class="body" data-tab-panel="log" hidden>
+      <button type="button" class="btn ghost" id="export-log">Export log</button>
       <ol class="log-list" id="log-list"></ol>
     </div>
   </section>
@@ -161,12 +167,20 @@
         <button type="button" class="btn sell" id="paper-sell">Paper sell</button>
         <p id="trade-msg" class="muted">Simulated fill. Press ? for keyboard shortcuts.</p>
       </div>
+      <div id="ticket-box" class="gate" hidden>
+        <p>Approval ticket: <strong id="ticket-status">waiting approval</strong></p>
+        <p id="ticket-detail"></p>
+        <button type="button" class="btn" id="ticket-approve">Approve once</button>
+        <button type="button" class="btn secondary" id="ticket-submit">Submit simulated fill</button>
+        <button type="button" class="btn ghost" id="ticket-cancel">Cancel</button>
+      </div>
     </div>
   </section>
   <section class="panel side" aria-label="Trades and rug check">
     <div class="tabs" role="tablist">
       <button type="button" data-side="trades" class="on" role="tab" aria-selected="true">Trades</button>
       <button type="button" data-side="rug" role="tab" aria-selected="false">Rug check</button>
+      <button type="button" data-side="book" role="tab" aria-selected="false">Book</button>
     </div>
     <div class="body" data-side-panel="trades">
       <p class="muted">Latest pool prints from GeckoTerminal when a Solana pair is selected. Not a holder list.</p>
@@ -184,6 +198,12 @@
         <div>Insiders <b id="rug-insiders">—</b></div>
       </div>
       <ul id="rug-risks"></ul>
+    </div>
+    <div class="body" data-side-panel="book" hidden>
+      <p class="muted">Top of book from the Coinbase public ticker, plus recent matches. Solana pools have no keyless order-book feed here.</p>
+      <p>Bid <b id="book-bid">—</b> · Ask <b id="book-ask">—</b></p>
+      <p id="book-note" class="muted"></p>
+      <ul id="book-trades"></ul>
     </div>
   </section>
   <section class="panel scan" aria-labelledby="scan-title">
@@ -247,6 +267,10 @@
     <p><button type="button" class="btn ghost" id="onboard-back">Back</button> <button type="button" class="btn ghost" id="onboard-skip">Skip</button></p>
   </div>
 </div>
+<script src="pipeline.js"></script>
+<script src="tickets.js"></script>
+<script src="store.js"></script>
+<script src="schedule.js"></script>
 <script src="config.js"></script>
 <script src="app.js"></script>
 <script src="vendor/lightweight-charts.standalone.production.js"></script>

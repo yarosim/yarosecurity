@@ -31,7 +31,7 @@
 <header class="site-header"><div class="wrap bar">
 <a class="logo" href="index.html">TraderFlo <span>by Yaro Security</span></a>
 <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
-<nav id="site-nav" class="nav" aria-label="Primary"><a href="desk.html">Desk</a><a href="index.html">Markets</a><a href="calculators.html">Calculators</a><a href="backtest.html">Backtest</a><a href="journal.html">Journal</a><a href="alerts.html">Alerts</a><a href="pricing.html" aria-current="page">Pricing</a></nav>
+<nav id="site-nav" class="nav" aria-label="Primary"><a href="desk.html">Desk</a><a href="lab.html">Lab</a><a href="review.html">Review</a><a href="index.html">Markets</a><a href="calculators.html">Calculators</a><a href="backtest.html">Backtest</a><a href="journal.html">Journal</a><a href="alerts.html">Alerts</a><a href="pricing.html" aria-current="page">Pricing</a></nav>
 <span class="plan-pill" data-plan-pill>Free</span>
 </div></header>
 <p class="wrap disclaimer"><strong>Simulated.</strong> TraderFlo is educational paper tooling. It is not financial advice, a broker, or a way to send live orders.</p>
@@ -39,10 +39,20 @@
 <h1>Pricing</h1>
 <p class="lead">Paper trading only. Free, Pro at $19/month, Elite at $49/month. Promotion codes work on the Stripe checkout page.</p>
 <p>Tier gating is client-side. After checkout, Stripe returns you to this site with a plan flag that is stored in this browser. This static site cannot verify a subscription. A real check would need a backend.</p>
+<div class="table-wrap"><table class="cards compare"><thead><tr><th>Feature</th><th>Free</th><th>Pro $19</th><th>Elite $49</th></tr></thead><tbody>
+<tr><td>Desk and read-only pipeline</td><td>Included</td><td>Included</td><td>Included</td></tr>
+<tr><td>Strategy lab</td><td>One family, basic tearsheet</td><td>Full scout, judge, and risk loop</td><td>Full loop</td></tr>
+<tr><td>Paper bots</td><td>—</td><td>1</td><td>3</td></tr>
+<tr><td>Approval tickets and daily review</td><td>—</td><td>Included</td><td>Included</td></tr>
+<tr><td>Price alerts</td><td>—</td><td>Included</td><td>Included</td></tr>
+<tr><td>Portfolio allocator and crash-week stress</td><td>—</td><td>—</td><td>Included</td></tr>
+<tr><td>Tearsheet HTML and CSV</td><td>—</td><td>—</td><td>Included</td></tr>
+<tr><td>Journal CSV</td><td>Included</td><td>Included</td><td>Included</td></tr>
+</tbody></table></div>
 <div class="grid-3" id="pricing">
-<article class="card price-card"><h2>Free</h2><p class="amount">$0</p><ul><li>Desk, scanner, new pairs, chart</li><li>Manual paper trades</li><li>RugCheck lookup</li><li>Calculators and checklist</li><li>Journal, analytics, and CSV</li></ul><a class="btn ghost" href="desk.html">Use the free desk</a></article>
-<article class="card price-card featured"><h2>Pro</h2><p class="amount">$19 <small>/month</small></p><ul><li>Everything in Free</li><li>One automated paper bot</li><li>Stop and take-profit while the tab is open</li><li>Price alerts</li><li>SMA backtest</li></ul><a class="btn" data-checkout="pro" data-checkout-label="Subscribe to Pro — $19/month" href="https://buy.stripe.com/00wdR90jOapmew26fi2Jk0M">Subscribe to Pro — $19/month</a></article>
-<article class="card price-card"><h2>Elite</h2><p class="amount">$49 <small>/month</small></p><ul><li>Everything in Pro</li><li>Three paper bot configs at once</li><li>EMA, RSI, and Donchian backtests</li><li>Strategy comparison</li></ul><a class="btn secondary" data-checkout="elite" data-checkout-label="Subscribe to Elite — $49/month" href="https://buy.stripe.com/aFacN5feIcxubjQ1Z22Jk0L">Subscribe to Elite — $49/month</a></article>
+<article class="card price-card"><h2>Free</h2><p class="amount">$0</p><ul><li>Desk, scanner, new pairs, chart, and the six-stage pipeline, read-only</li><li>Manual paper trades under the locked risk gate</li><li>RugCheck lookup</li><li>Calculators and checklist</li><li>Journal, analytics, and CSV</li></ul><a class="btn ghost" href="desk.html">Use the free desk</a></article>
+<article class="card price-card featured"><h2>Pro</h2><p class="amount">$19 <small>/month</small></p><ul><li>Everything in Free</li><li>One paper pipeline bot</li><li>Stop and take-profit while the tab is open</li><li>Price alerts and the SMA backtest</li></ul><a class="btn" data-checkout="pro" data-checkout-label="Subscribe to Pro — $19/month" href="https://buy.stripe.com/00wdR90jOapmew26fi2Jk0M">Subscribe to Pro — $19/month</a></article>
+<article class="card price-card"><h2>Elite</h2><p class="amount">$49 <small>/month</small></p><ul><li>Everything in Pro</li><li>Three pipeline bots at once</li><li>EMA, RSI, and Donchian backtests</li><li>Strategy comparison</li></ul><a class="btn secondary" data-checkout="elite" data-checkout-label="Subscribe to Elite — $49/month" href="https://buy.stripe.com/aFacN5feIcxubjQ1Z22Jk0L">Subscribe to Elite — $49/month</a></article>
 </div>
 <h2>Questions</h2>
 <details><summary>Is this live trading?</summary><p>No. Fills are simulated in your browser. TraderFlo does not connect a wallet and does not send orders.</p></details>
