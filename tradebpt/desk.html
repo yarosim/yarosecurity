@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://s3.tradingview.com https://www.tradingview.com; connect-src 'self' https://api.coingecko.com https://api.kraken.com https://api.exchange.coinbase.com https://api.dexscreener.com https://api.geckoterminal.com https://api.rugcheck.xyz https://formsubmit.co; form-action 'self' https://formsubmit.co https://buy.stripe.com; frame-src https://www.tradingview-widget.com https://www.tradingview.com https://s.tradingview.com; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Trading desk · TraderFlo by Yaro Security</title>
+<meta name="description" content="Paper-trading desk for retail traders. Live public market data, simulated fills, and a RugCheck lookup. Not financial advice.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TraderFlo">
+<meta property="og:title" content="TraderFlo trading desk">
+<meta property="og:description" content="A paper-only trading desk. Simulated fills, public Solana data, and no live orders.">
+<meta property="og:url" content="https://yarosim.github.io/yarosecurity/tradebpt/desk.html">
+<meta property="og:image" content="https://yarosim.github.io/yarosecurity/favicon.svg">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#101014">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="desk.css">
+</head>
+<body class="desk">
+<a class="skip" href="#desk-main">Skip to the desk</a>
+<p class="banner">Paper trading — simulated, not financial advice. No wallet and no live orders.</p>
+<header class="desk-top">
+  <div class="brand">
+    <span class="mark" aria-hidden="true"></span>
+    <div>
+      <h1>TraderFlo <b>TRADING DESK</b></h1>
+      <p>Simulated session · by Yaro Security</p>
+    </div>
+  </div>
+  <p id="balance-sub" class="muted">Paper session</p>
+  <div class="session">
+    <div><span>SESSION</span><strong id="session-timer">00:00:00</strong></div>
+    <div><span>PAPER TRADES</span><strong id="trade-count">0</strong></div>
+    <div><span>PAPER P&amp;L</span><strong id="paper-pnl">$0.00</strong></div>
+    <details class="menu">
+      <summary>Pages</summary>
+      <nav aria-label="Site">
+        <a href="index.html">Home</a>
+        <a href="calculators.html">Calculators</a>
+        <a href="backtest.html">Backtest</a>
+        <a href="journal.html">Journal</a>
+        <a href="alerts.html">Alerts</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="terms.html">Terms</a>
+        <a href="privacy.html">Privacy</a>
+      </nav>
+    </details>
+  </div>
+</header>
+<div class="ticker" aria-label="Price ticker">
+  <div class="ticker-track" id="ticker-track"><span>Waiting for prices</span></div>
+</div>
+<main id="desk-main" class="desk-grid">
+  <section class="panel agents" aria-labelledby="agents-title">
+    <div class="tabs" role="tablist" aria-label="Agents">
+      <button type="button" data-tab="agents" class="on" role="tab" aria-selected="true">Agents</button>
+      <button type="button" data-tab="rules" role="tab" aria-selected="false">Rules</button>
+      <button type="button" data-tab="log" role="tab" aria-selected="false">Log</button>
+    </div>
+    <div class="body" data-tab-panel="agents">
+      <h2 id="agents-title" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden">Paper agents</h2>
+      <div class="agent-layout">
+        <article class="tile" id="mod-scanner"><b>SCANNER <i class="dot idle"></i></b><span data-detail>waiting</span></article>
+        <div class="orb-wrap" style="grid-row: span 3"><div class="orb" aria-hidden="true"><i></i></div></div>
+        <article class="tile" id="mod-sniper"><b>SNIPER <i class="dot idle"></i></b><span data-detail>disarmed</span></article>
+        <article class="tile" id="mod-rug"><b>RUG CHECK <i class="dot idle"></i></b><span data-detail>heuristic</span></article>
+        <article class="tile" id="mod-executor"><b>EXECUTOR <i class="dot idle"></i></b><span data-detail>manual only</span></article>
+        <article class="tile" id="mod-stop"><b>STOP GUARD <i class="dot idle"></i></b><span data-detail>disarmed</span></article>
+        <article class="tile" id="mod-tp"><b>TAKE PROFIT <i class="dot idle"></i></b><span data-detail>disarmed</span></article>
+      </div>
+      <p class="logline" id="log-line">Log is empty.</p>
+    </div>
+    <div class="body" data-tab-panel="rules" hidden>
+      <form id="rules-form" class="rules">
+        <label>COPY USD<input id="cfg-copy" type="number" min="1" step="1" value="100"></label>
+        <label>BUY_FEE %<input id="cfg-fee" type="number" min="0" max="20" step="0.1" value="0.3"></label>
+        <label>SL %<input id="cfg-sl" type="number" min="0.1" step="0.1" value="20"></label>
+        <label>TP %<input id="cfg-tp" type="number" min="0.1" step="0.1" value="40"></label>
+        <label>MAX POSITION<input id="cfg-max" type="number" min="1" step="1" value="200"></label>
+        <label>MAX SLIPPAGE %<input id="cfg-slip" type="number" min="0.1" max="25" step="0.1" value="3"></label>
+        <label>MIN LIQ<input id="cfg-liq" type="number" min="0" step="1" value="8000"></label>
+        <label>MIN MC<input id="cfg-minmc" type="number" min="0" step="1" value="10000"></label>
+        <label>MAX MC<input id="cfg-maxmc" type="number" min="0" step="1" value="5000000"></label>
+        <label>MIN VOL<input id="cfg-vol" type="number" min="0" step="1" value="2000"></label>
+        <label>MIN AGE MIN<input id="cfg-age" type="number" min="0" step="1" value="20"></label>
+        <label>MAX MC/LIQ<input id="cfg-ratio" type="number" min="1" step="1" value="30"></label>
+        <label>EXTREME 5m %<input id="cfg-extreme" type="number" min="1" step="1" value="150"></label>
+        <label>PAPER BANKROLL<input id="cfg-bankroll" type="number" min="1" step="1" value="1000"></label>
+      </form>
+      <div class="btn-row">
+        <button type="button" class="btn ghost" data-preset="Conservative">Conservative</button>
+        <button type="button" class="btn ghost" data-preset="Balanced">Balanced</button>
+        <button type="button" class="btn ghost" data-preset="Degen">Degen</button>
+        <button type="button" class="btn" id="cfg-arm" data-bot-arm aria-pressed="false">Arm paper bot</button>
+        <button type="button" class="btn ghost" data-bot="A" aria-pressed="true">Bot A</button>
+        <button type="button" class="btn ghost" data-bot="B" aria-pressed="false">Bot B</button>
+        <button type="button" class="btn ghost" data-bot="C" aria-pressed="false">Bot C</button>
+        <button type="button" class="btn ghost" id="reset-paper">Reset paper session</button>
+      </div>
+      <p id="cfg-note" class="muted">COPY is the paper dollars per bot entry. It does not follow a wallet. Stops run only while a bot is armed and this tab is open.</p>
+    </div>
+    <div class="body" data-tab-panel="log" hidden>
+      <ol class="log-list" id="log-list"></ol>
+    </div>
+  </section>
+  <section class="panel balance" aria-labelledby="bal-title">
+    <div class="tabs" role="tablist" aria-label="Balance">
+      <button type="button" data-balance="summary" class="on" role="tab" aria-selected="true">Balance</button>
+      <button type="button" data-balance="equity" role="tab" aria-selected="false">Equity</button>
+      <button type="button" data-balance="positions" role="tab" aria-selected="false">Positions</button>
+    </div>
+    <div class="body" data-balance-panel="summary">
+      <h2 id="bal-title" class="muted">PAPER EQUITY</h2>
+      <p class="equity-num" id="paper-equity">$1,000.00</p>
+      <p class="muted">Cash <span id="paper-cash">$1,000.00</span> · open <span id="open-count">0</span></p>
+      <p class="muted">This chart is your paper equity. It stays flat until a simulated fill.</p>
+      <canvas class="spark" id="equity-spark" aria-label="Paper equity sparkline"></canvas>
+    </div>
+    <div class="body" data-balance-panel="equity" hidden>
+      <canvas class="spark" id="equity-spark-lg" aria-hidden="true"></canvas>
+      <p class="muted">The sparkline above uses the same paper equity series.</p>
+    </div>
+    <div class="body" data-balance-panel="positions" hidden>
+      <div class="table-wrap"><table class="cards"><thead><tr><th>Token</th><th>Entry</th><th>Last</th><th>uP&amp;L</th><th></th></tr></thead><tbody id="pos-body"></tbody></table></div>
+    </div>
+  </section>
+  <section class="panel chart" aria-labelledby="chart-title">
+    <div class="tabs">
+      <strong id="chart-title">Chart</strong>
+      <button type="button" data-tf="1" aria-pressed="false">1m</button>
+      <button type="button" data-tf="5" aria-pressed="true">5m</button>
+      <button type="button" data-tf="15" aria-pressed="false">15m</button>
+      <button type="button" id="major-btc">BTC</button>
+      <button type="button" id="major-eth">ETH</button>
+      <button type="button" id="major-sol">SOL</button>
+      <button type="button" id="desk-refresh">Refresh</button>
+    </div>
+    <div class="body">
+      <p id="chart-meta" class="muted">Select a token. Candles are simulated-session context, not an order ticket.</p>
+      <div class="stats-row">
+        <span>Price <b id="chart-price">—</b></span>
+        <span>MC <b id="chart-mc">—</b></span>
+        <span>5m <b id="chart-chg">—</b></span>
+        <span>Vol <b id="chart-vol">—</b></span>
+        <span>Liq <b id="chart-liq">—</b></span>
+        <span>Age <b id="chart-age">—</b></span>
+      </div>
+      <div class="chart-box" id="chart-box"></div>
+      <div class="trade-bar">
+        <label>USD <input id="manual-usd" type="number" min="1" step="1" value="50"></label>
+        <button type="button" class="btn" id="paper-buy">Paper buy</button>
+        <button type="button" class="btn sell" id="paper-sell">Paper sell</button>
+        <p id="trade-msg" class="muted">Simulated fill. Press ? for keyboard shortcuts.</p>
+      </div>
+    </div>
+  </section>
+  <section class="panel side" aria-label="Trades and rug check">
+    <div class="tabs" role="tablist">
+      <button type="button" data-side="trades" class="on" role="tab" aria-selected="true">Trades</button>
+      <button type="button" data-side="rug" role="tab" aria-selected="false">Rug check</button>
+    </div>
+    <div class="body" data-side-panel="trades">
+      <p class="muted">Latest pool prints from GeckoTerminal when a Solana pair is selected. Not a holder list.</p>
+      <table class="cards"><thead><tr><th>Time</th><th>Side</th><th>Price</th><th>Size</th></tr></thead><tbody id="print-body"></tbody></table>
+    </div>
+    <div class="body" data-side-panel="rug" hidden>
+      <p id="rug-note">Select a token with a mint. RugCheck is informational, not a guarantee.</p>
+      <div class="rug-grid">
+        <div>Score <b id="rug-score">—</b></div>
+        <div>Mint authority <b id="rug-mint">—</b></div>
+        <div>Freeze authority <b id="rug-freeze">—</b></div>
+        <div>LP locked <b id="rug-lp">—</b></div>
+        <div>Top holders <b id="rug-top">—</b></div>
+        <div>Holders <b id="rug-holders">—</b></div>
+        <div>Insiders <b id="rug-insiders">—</b></div>
+      </div>
+      <ul id="rug-risks"></ul>
+    </div>
+  </section>
+  <section class="panel scan" aria-labelledby="scan-title">
+    <div class="tabs" role="tablist">
+      <button type="button" id="scan-title" data-scan="all" class="on" role="tab" aria-selected="true">Scanner</button>
+      <button type="button" data-scan="watched" role="tab" aria-selected="false">Watched</button>
+      <button type="button" data-scan="blocked" role="tab" aria-selected="false">Blocked</button>
+    </div>
+    <p id="scan-note" class="muted" style="padding:0 8px">Loading</p>
+    <div class="body"><table class="cards"><thead><tr><th>Token</th><th>MC</th><th>Liq</th><th>Vol</th><th>Check</th><th></th></tr></thead><tbody id="scan-body"></tbody></table></div>
+  </section>
+  <section class="panel pairs" aria-labelledby="pairs-title">
+    <div class="tabs" role="tablist">
+      <button type="button" id="pairs-title" data-pairs="new" class="on" role="tab" aria-selected="true">New pairs</button>
+      <button type="button" data-pairs="migrated" role="tab" aria-selected="false">Migrated</button>
+    </div>
+    <p id="pair-note" class="muted" style="padding:0 8px">Loading</p>
+    <div class="body"><table class="cards"><thead><tr><th>Token</th><th>MC</th><th>Liq</th><th>Age</th><th>Source</th></tr></thead><tbody id="pair-body"></tbody></table></div>
+  </section>
+  <section class="panel exec" aria-labelledby="exec-title">
+    <div class="tabs"><strong id="exec-title">Executions</strong><button type="button" id="export-fills">Export CSV</button></div>
+    <p id="fill-empty" class="empty">No simulated fills yet.</p>
+    <div class="body"><table class="cards"><thead><tr><th>Time</th><th>Side</th><th>Token</th><th>USD</th><th>Id</th></tr></thead><tbody id="fill-body"></tbody></table></div>
+  </section>
+  <section class="panel analytics" aria-labelledby="an-title">
+    <div class="tabs"><strong id="an-title">Analytics</strong><button type="button" id="pnl-share">PNG card</button></div>
+    <div class="body">
+      <p class="muted">Realized paper P&amp;L</p>
+      <p id="pnl-empty" class="empty">No closed paper trades yet.</p>
+      <canvas class="bars" id="pnl-bars" aria-label="Realized paper profit and loss bars"></canvas>
+      <p class="muted">Pool flow from the latest prints</p>
+      <p id="flow-empty" class="empty">No prints for this pool yet.</p>
+      <canvas class="bars" id="flow-bars" aria-label="Buy and sell flow from recent pool prints"></canvas>
+      <p id="adv-stats" class="muted" hidden></p>
+    </div>
+  </section>
+</main>
+<p id="shortcut-help" class="help panel" hidden>Keys: B paper buy, S paper sell, R refresh, 1/2/3 sets $25/$50/$100, ? toggles this note. Bots only run while this tab is open.</p>
+<div id="onboard" class="onboard" hidden>
+  <div class="card" role="dialog" aria-labelledby="onboard-title" aria-modal="true">
+    <h2 id="onboard-title">First paper trade</h2>
+    <div data-intro="0">
+      <p>TraderFlo is paper-only. Fills are simulated from public prices, with a fee and slippage based on pool liquidity. Nothing here sends a live order.</p>
+      <button type="button" class="btn" id="onboard-next">Next</button>
+    </div>
+    <div data-intro="1" hidden>
+      <p>Starting virtual balance. You can change it before the first fill, and reset later.</p>
+      <label>USD <input id="onboard-bank" type="number" min="1" step="1" value="1000"></label>
+      <button type="button" class="btn" id="onboard-balance">Use this balance</button>
+    </div>
+    <div data-intro="2" hidden>
+      <p>When the scanner has a pair, this places one simulated buy at the last live price.</p>
+      <label>USD <input id="onboard-size" type="number" min="1" step="1" value="50"></label>
+      <button type="button" class="btn" id="onboard-buy">Place simulated buy</button>
+      <p id="onboard-result"></p>
+    </div>
+    <div data-intro="3" hidden>
+      <p>That fill is stored in this browser. The PNG card and the journal are the record. Still simulated.</p>
+      <button type="button" class="btn" id="onboard-done">Go to the desk</button>
+    </div>
+    <p><button type="button" class="btn ghost" id="onboard-back">Back</button> <button type="button" class="btn ghost" id="onboard-skip">Skip</button></p>
+  </div>
+</div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script src="vendor/lightweight-charts.standalone.production.js"></script>
+<script src="desk.js"></script>
+</body>
+</html>

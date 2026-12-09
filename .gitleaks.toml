@@ -1,2 +1,7 @@
 [extend]
 useDefault = true
+
+[allowlist]
+description = "Browser localStorage key names in the TraderFlo static site. Not credentials."
+regexTarget = "line"
+regexes = ['''traderflo_[a-z0-9_]+''']

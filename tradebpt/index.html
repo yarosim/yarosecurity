@@ -1,55 +1,102 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <!-- Primary Meta Tags -->
-    <title>TraderFlo - AI-Powered Trading Platform by Yaro Security</title>
-    <meta name="title" content="TraderFlo - AI-Powered Trading Platform" />
-    <meta name="description" content="Automate your crypto, forex, and stock trading with AI-powered bots. Get real-time alerts on Telegram, Discord, and Slack." />
-
-    <!-- PWA Meta Tags -->
-    <meta name="theme-color" content="#3b82f6" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="TraderFlo" />
-    <link rel="apple-touch-icon" href="../favicon.svg" />
-    <link rel="manifest" href="manifest.json" />
-
-    <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://traderflo.com/" />
-    <meta property="og:title" content="TraderFlo - AI-Powered Trading Platform" />
-    <meta property="og:description" content="Automate your crypto, forex, and stock trading with AI-powered bots" />
-    <meta property="og:image" content="/og-image.png" />
-
-    <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content="https://traderflo.com/" />
-    <meta property="twitter:title" content="TraderFlo - AI-Powered Trading Platform" />
-    <meta property="twitter:description" content="Automate your crypto, forex, and stock trading with AI-powered bots" />
-    <meta property="twitter:image" content="/og-image.png" />
-
-    <script>
-      // Register Service Worker
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('sw.js')
-            .then((registration) => {
-              console.log('SW registered:', registration);
-            })
-            .catch((error) => {
-              console.log('SW registration failed:', error);
-            });
-        });
-      }
-    </script>
-    <script type="module" crossorigin src="assets/index-Cr82uDBT.js"></script>
-    <link rel="stylesheet" crossorigin href="assets/index-BCjS2YB0.css">
-  </head>
-  <body>
-    <div id="root"></div>
-  </body>
-</html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://s3.tradingview.com https://www.tradingview.com; connect-src 'self' https://api.coingecko.com https://api.kraken.com https://api.exchange.coinbase.com https://api.dexscreener.com https://api.geckoterminal.com https://api.rugcheck.xyz https://formsubmit.co; form-action 'self' https://formsubmit.co https://buy.stripe.com; frame-src https://www.tradingview-widget.com https://www.tradingview.com https://s.tradingview.com; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>TraderFlo by Yaro Security — paper desk, charts, and calculators</title>
+<meta name="description" content="Educational paper-trading desk and calculators for retail traders. Live public prices, simulated fills, no live orders.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TraderFlo">
+<meta property="og:title" content="TraderFlo by Yaro Security — paper desk, charts, and calculators">
+<meta property="og:description" content="Educational paper-trading desk and calculators for retail traders. Live public prices, simulated fills, no live orders.">
+<meta property="og:url" content="https://yarosim.github.io/yarosecurity/tradebpt/">
+<meta property="og:image" content="https://yarosim.github.io/yarosecurity/favicon.svg">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#070b12">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="styles.css">
+<link rel="canonical" href="https://yarosim.github.io/yarosecurity/tradebpt/">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap bar">
+<a class="logo" href="index.html">TraderFlo <span>by Yaro Security</span></a>
+<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+<nav id="site-nav" class="nav" aria-label="Primary"><a href="desk.html">Desk</a><a href="index.html" aria-current="page">Markets</a><a href="calculators.html">Calculators</a><a href="backtest.html">Backtest</a><a href="journal.html">Journal</a><a href="alerts.html">Alerts</a><a href="pricing.html">Pricing</a></nav>
+<span class="plan-pill" data-plan-pill>Free</span>
+</div></header>
+<p class="wrap disclaimer"><strong>Simulated.</strong> TraderFlo is educational paper tooling. It is not financial advice, a broker, or a way to send live orders.</p>
+<main id="main">
+<section class="hero wrap">
+<p class="kicker">Paper only</p>
+<h1>Size the trade before you send one.</h1>
+<p class="lead">TraderFlo is a browser desk for retail traders: live public prices, a simulated fill, position math, and a journal that stays on this device. Built by Yaro Security.</p>
+<div class="hero-actions"><a class="btn" href="desk.html">Open the desk</a><a class="btn secondary" href="pricing.html">See plans</a></div>
+</section>
+<section id="watchlist" class="wrap block">
+<h2>Crypto watchlist</h2>
+<p class="source-note" id="quote-status">Loading prices…</p>
+<div class="table-wrap"><table id="quote-table" class="cards"><caption class="sr-only">Cryptocurrency prices</caption>
+<thead><tr><th>Coin</th><th class="num">Price (USD)</th><th class="num">Change</th><th></th></tr></thead>
+<tbody id="quote-body"></tbody></table></div>
+<div class="form-actions"><button type="button" class="btn ghost" id="quote-refresh">Refresh</button></div>
+<form id="add-coin" class="form-actions"><label>CoinGecko id <input id="coin-id" name="id" autocomplete="off"></label><button class="btn secondary" type="submit">Add</button></form>
+<p id="add-coin-error" class="alert" hidden></p>
+</section>
+<section id="charts" class="wrap block">
+<h2>Stock, forex, and crypto charts</h2>
+<p class="source-note">Charts load from <a href="https://www.tradingview.com/">TradingView</a>. Crypto prices above are separate.</p>
+<div id="tv-tape" class="widget-box"></div>
+<form id="chart-form" class="form-actions">
+<label>Preset <select id="tv-preset"><option value="">Choose</option></select></label>
+<label>Symbol <input id="tv-symbol" value="BITSTAMP:BTCUSD"></label>
+<button class="btn" type="submit">Show chart</button>
+</form>
+<p id="chart-symbol-note" class="source-note"></p>
+<div class="chart-layout">
+<div id="tv-chart" class="chart-frame card"></div>
+<div id="tv-overview" class="overview-frame card"></div>
+</div>
+</section>
+<section class="wrap block">
+<h2>Tools</h2>
+<div class="grid-3">
+<a class="card" href="desk.html"><h3>Desk</h3><p>Scanner, new pairs, RugCheck lookup, and simulated buys.</p></a>
+<a class="card" href="calculators.html"><h3>Calculators</h3><p>Position size, risk/reward, profit, and compounding.</p></a>
+<a class="card" href="backtest.html"><h3>Backtest</h3><p>SMA, EMA, and RSI on daily prices. Labeled simulated.</p></a>
+<a class="card" href="journal.html"><h3>Journal</h3><p>Local trades, CSV on every tier, and a JSON backup.</p></a>
+<a class="card" href="alerts.html"><h3>Alerts</h3><p>Price alerts while the tab is open.</p></a>
+<a class="card" href="checklist.html"><h3>Checklist</h3><p>A printable risk checklist.</p></a>
+</div>
+</section>
+<section class="wrap block" id="lead">
+<h2>Risk checklist</h2>
+<p class="lead">The checklist is free. Leave an email if you want the link sent back to you.</p>
+<form action="https://formsubmit.co/pnsgloballlc@gmail.com" method="POST">
+<input type="hidden" name="_subject" value="[SIGNUP] traderflo checklist">
+<input type="hidden" name="_next" value="https://yarosim.github.io/yarosecurity/tradebpt/checklist.html?signup=thanks">
+<input type="hidden" name="_template" value="table">
+<input type="hidden" name="source" value="traderflo">
+<input type="hidden" name="utm" value="" data-utm>
+<input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+<div class="form-actions"><label>Email <input type="email" name="email" required autocomplete="email"></label><button class="btn" type="submit">Email me the checklist</button></div>
+</form>
+<p class="fine">We use your email only to send this and occasional notes about TraderFlo. Reply stop to opt out. <a href="checklist.html">Open the checklist</a>.</p>
+</section>
+</main>
+<footer class="site-footer"><div class="wrap">
+<p>TraderFlo by Yaro Security. Paper trading and calculators are simulated. Not financial advice.</p>
+<nav aria-label="Footer">
+<a href="desk.html">Desk</a><a href="pricing.html">Pricing</a><a href="checklist.html">Risk checklist</a>
+<a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="../">Yaro Security</a>
+<a href="mailto:pnsgloballlc@gmail.com">pnsgloballlc@gmail.com</a>
+</nav></div></footer>
+<script src="config.js"></script>
+<script src="symbols.js"></script>
+<script src="app.js"></script>
+<script src="market.js"></script>
+<script src="../utm.js"></script>
+</body></html>

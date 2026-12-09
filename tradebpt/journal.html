@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://s3.tradingview.com https://www.tradingview.com; connect-src 'self' https://api.coingecko.com https://api.kraken.com https://api.exchange.coinbase.com https://api.dexscreener.com https://api.geckoterminal.com https://api.rugcheck.xyz https://formsubmit.co; form-action 'self' https://formsubmit.co https://buy.stripe.com; frame-src https://www.tradingview-widget.com https://www.tradingview.com https://s.tradingview.com; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Trade journal · TraderFlo</title>
+<meta name="description" content="A trade journal stored in this browser, with CSV export on every tier and a JSON backup.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TraderFlo">
+<meta property="og:title" content="Trade journal · TraderFlo">
+<meta property="og:description" content="A trade journal stored in this browser, with CSV export on every tier and a JSON backup.">
+<meta property="og:url" content="https://yarosim.github.io/yarosecurity/tradebpt/journal.html">
+<meta property="og:image" content="https://yarosim.github.io/yarosecurity/favicon.svg">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#070b12">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="styles.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap bar">
+<a class="logo" href="index.html">TraderFlo <span>by Yaro Security</span></a>
+<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+<nav id="site-nav" class="nav" aria-label="Primary"><a href="desk.html">Desk</a><a href="index.html">Markets</a><a href="calculators.html">Calculators</a><a href="backtest.html">Backtest</a><a href="journal.html" aria-current="page">Journal</a><a href="alerts.html">Alerts</a><a href="pricing.html">Pricing</a></nav>
+<span class="plan-pill" data-plan-pill>Free</span>
+</div></header>
+<p class="wrap disclaimer"><strong>Simulated.</strong> TraderFlo is educational paper tooling. It is not financial advice, a broker, or a way to send live orders.</p>
+<main id="main" class="wrap">
+<h1>Journal</h1>
+<p id="jn-limit" class="fine"></p>
+<p id="jn-error" class="alert" hidden></p>
+<form id="journal-form" class="card form-grid">
+<label class="field">Date <input id="jn-date" type="date" required></label>
+<label class="field">Symbol <input id="jn-symbol" required></label>
+<label class="field">Side <select id="jn-side"><option value="long">Long</option><option value="short">Short</option></select></label>
+<label class="field">Entry <input id="jn-entry" type="number" step="any" required></label>
+<label class="field">Exit <input id="jn-exit" type="number" step="any"></label>
+<label class="field">Quantity <input id="jn-qty" type="number" step="any" required></label>
+<label class="field">Fees <input id="jn-fees" type="number" step="any" value="0"></label>
+<label class="field">Planned risk $ <input id="jn-risk" type="number" step="any" min="0"></label>
+<label class="field">Notes <input id="jn-notes"></label>
+</form>
+<div class="form-actions">
+<button class="btn" id="jn-save" type="submit" form="journal-form">Save trade</button>
+<button class="btn ghost" id="jn-cancel" type="button">Cancel edit</button>
+<button class="btn secondary" id="jn-export" type="button">Export CSV</button>
+<button class="btn ghost" id="jn-backup" type="button">Download JSON backup</button>
+<label class="btn ghost">Restore JSON <input id="jn-restore" type="file" accept="application/json,.json"></label>
+</div>
+<div class="stats">
+<div class="stat"><span>Entries</span><b id="jn-count">0</b></div>
+<div class="stat"><span>Closed</span><b id="jn-closed">0</b></div>
+<div class="stat"><span>Net</span><b id="jn-net">—</b></div>
+<div class="stat"><span>Win rate</span><b id="jn-win">—</b></div>
+<div class="stat"><span>Profit factor</span><b id="jn-pf">—</b></div>
+<div class="stat"><span>Avg win</span><b id="jn-avgw">—</b></div>
+<div class="stat"><span>Avg loss</span><b id="jn-avgl">—</b></div>
+<div class="stat"><span>Avg R</span><b id="jn-avgr">—</b></div>
+<div class="stat"><span>Expectancy</span><b id="jn-expect">—</b></div>
+<div class="stat"><span>Max drawdown</span><b id="jn-dd">—</b></div>
+</div>
+<h2 id="jn-cal-label">Calendar</h2>
+<div id="jn-cal" class="cal" aria-label="Profit and loss calendar"></div>
+<p id="jn-empty">No journal entries yet.</p>
+<div class="table-wrap"><table class="cards"><thead><tr><th>Date</th><th>Symbol</th><th>Side</th><th>Entry</th><th>Exit</th><th>Qty</th><th>P&amp;L</th><th>Notes</th><th></th></tr></thead><tbody id="jn-body"></tbody></table></div>
+</main>
+<footer class="site-footer"><div class="wrap">
+<p>TraderFlo by Yaro Security. Paper trading and calculators are simulated. Not financial advice.</p>
+<nav aria-label="Footer">
+<a href="desk.html">Desk</a><a href="pricing.html">Pricing</a><a href="checklist.html">Risk checklist</a>
+<a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="../">Yaro Security</a>
+<a href="mailto:pnsgloballlc@gmail.com">pnsgloballlc@gmail.com</a>
+</nav></div></footer>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script src="journal.js"></script>
+<script src="../utm.js"></script>
+</body></html>

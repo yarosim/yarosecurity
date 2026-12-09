@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://s3.tradingview.com https://www.tradingview.com; connect-src 'self' https://api.coingecko.com https://api.kraken.com https://api.exchange.coinbase.com https://api.dexscreener.com https://api.geckoterminal.com https://api.rugcheck.xyz https://formsubmit.co; form-action 'self' https://formsubmit.co https://buy.stripe.com; frame-src https://www.tradingview-widget.com https://www.tradingview.com https://s.tradingview.com; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Pricing · TraderFlo</title>
+<meta name="description" content="TraderFlo plans: Free, Pro at $19 per month, and Elite at $49 per month. Paper trading only.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TraderFlo">
+<meta property="og:title" content="Pricing · TraderFlo">
+<meta property="og:description" content="TraderFlo plans: Free, Pro at $19 per month, and Elite at $49 per month. Paper trading only.">
+<meta property="og:url" content="https://yarosim.github.io/yarosecurity/tradebpt/pricing.html">
+<meta property="og:image" content="https://yarosim.github.io/yarosecurity/favicon.svg">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#070b12">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="styles.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap bar">
+<a class="logo" href="index.html">TraderFlo <span>by Yaro Security</span></a>
+<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+<nav id="site-nav" class="nav" aria-label="Primary"><a href="desk.html">Desk</a><a href="index.html">Markets</a><a href="calculators.html">Calculators</a><a href="backtest.html">Backtest</a><a href="journal.html">Journal</a><a href="alerts.html">Alerts</a><a href="pricing.html" aria-current="page">Pricing</a></nav>
+<span class="plan-pill" data-plan-pill>Free</span>
+</div></header>
+<p class="wrap disclaimer"><strong>Simulated.</strong> TraderFlo is educational paper tooling. It is not financial advice, a broker, or a way to send live orders.</p>
+<main id="main" class="wrap">
+<h1>Pricing</h1>
+<p class="lead">Paper trading only. Free, Pro at $19/month, Elite at $49/month. Promotion codes work on the Stripe checkout page.</p>
+<p>Tier gating is client-side. After checkout, Stripe returns you to this site with a plan flag that is stored in this browser. This static site cannot verify a subscription. A real check would need a backend.</p>
+<div class="grid-3" id="pricing">
+<article class="card price-card"><h2>Free</h2><p class="amount">$0</p><ul><li>Desk, scanner, new pairs, chart</li><li>Manual paper trades</li><li>RugCheck lookup</li><li>Calculators and checklist</li><li>Journal, analytics, and CSV</li></ul><a class="btn ghost" href="desk.html">Use the free desk</a></article>
+<article class="card price-card featured"><h2>Pro</h2><p class="amount">$19 <small>/month</small></p><ul><li>Everything in Free</li><li>One automated paper bot</li><li>Stop and take-profit while the tab is open</li><li>Price alerts</li><li>SMA backtest</li></ul><a class="btn" data-checkout="pro" data-checkout-label="Subscribe to Pro — $19/month" href="mailto:pnsgloballlc@gmail.com?subject=TraderFlo%20Pro">Coming soon</a></article>
+<article class="card price-card"><h2>Elite</h2><p class="amount">$49 <small>/month</small></p><ul><li>Everything in Pro</li><li>Three paper bot configs at once</li><li>EMA, RSI, and Donchian backtests</li><li>Strategy comparison</li></ul><a class="btn secondary" data-checkout="elite" data-checkout-label="Subscribe to Elite — $49/month" href="mailto:pnsgloballlc@gmail.com?subject=TraderFlo%20Elite">Coming soon</a></article>
+</div>
+<h2>Questions</h2>
+<details><summary>Is this live trading?</summary><p>No. Fills are simulated in your browser. TraderFlo does not connect a wallet and does not send orders.</p></details>
+<details><summary>How does the plan unlock work?</summary><p>After checkout, Stripe sends you back to this site with <code>?plan=pro</code> or <code>?plan=elite</code>. That flag is stored in this browser. Tier gating is client-side. This static site cannot verify a Stripe subscription. A real entitlement check would need a backend. Anyone who can edit local storage can change the flag. Do not treat it as access control.</p></details>
+<details><summary>How do I cancel?</summary><p>Use the link in your Stripe receipt or email pnsgloballlc@gmail.com. Card numbers are entered on Stripe, not on this site.</p></details>
+<p><button type="button" class="btn ghost" data-reset-plan>Use the free tier in this browser</button></p>
+<form class="card" action="https://formsubmit.co/pnsgloballlc@gmail.com" method="POST">
+<input type="hidden" name="_subject" value="[FEEDBACK] traderflo">
+<input type="hidden" name="_captcha" value="false">
+<input type="hidden" name="_template" value="table">
+<input type="hidden" name="_next" value="https://yarosim.github.io/yarosecurity/tradebpt/pricing.html?feedback=thanks">
+<input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+<label class="field">Question <textarea name="message" required></textarea></label>
+<label class="field">Email <input type="email" name="email"></label>
+<button class="btn" type="submit">Send</button>
+</form>
+</main>
+<footer class="site-footer"><div class="wrap">
+<p>TraderFlo by Yaro Security. Paper trading and calculators are simulated. Not financial advice.</p>
+<nav aria-label="Footer">
+<a href="desk.html">Desk</a><a href="pricing.html">Pricing</a><a href="checklist.html">Risk checklist</a>
+<a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="../">Yaro Security</a>
+<a href="mailto:pnsgloballlc@gmail.com">pnsgloballlc@gmail.com</a>
+</nav></div></footer>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script src="../utm.js"></script>
+</body></html>
