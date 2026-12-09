@@ -1304,8 +1304,48 @@
     });
   }
 
+  var openTicket = null;
+
+  function showTicket(ticket) {
+    openTicket = ticket;
+    var box = document.getElementById("ticket-box");
+    if (!box) return;
+    box.hidden = false;
+    document.getElementById("ticket-status").textContent = ticket.status;
+    document.getElementById("ticket-detail").textContent = ticket.symbol + " limit " + ticket.limit + " qty " + ticket.qty + ". Fee " + ticket.fee.toFixed(4) + ". Spend " + ticket.spend.toFixed(2) + " vs cap " + ticket.cap + ". " + (ticket.reason || "");
+    if (window.TraderFloStore) window.TraderFloStore.put("tickets", ticket).catch(function () {});
+  }
+
+  function proposeTicket() {
+    var msg = document.getElementById("trade-msg");
+    if (!ui.selected || !(ui.selected.price > 0)) {
+      msg.textContent = "Select a pair with a live price.";
+      return;
+    }
+    var usd = Number(document.getElementById("manual-usd").value);
+    var px = ui.selected.price;
+    var qty = usd / px;
+    var ticket = window.TraderFloTickets.propose({
+      symbol: ui.selected.symbol,
+      side: "buy",
+      limit: String(px),
+      qty: String(qty),
+      tick: px >= 1 ? "0.01" : "0.00000001",
+      step: "0.0001",
+      feeRate: (activeBot().buyFee || 0) / 100,
+      cap: usd,
+      minNotional: 1
+    });
+    showTicket(ticket);
+    msg.textContent = ticket.status === "rejected" ? ticket.reason : "Ticket is waiting for a single approval. It expires 60 seconds after approval.";
+  }
+
   function manualBuy() {
     var msg = document.getElementById("trade-msg");
+    if (window.TraderFlo && window.TraderFlo.allows("pro")) {
+      proposeTicket();
+      return;
+    }
     if (!ui.selected || ui.selected.major) {
       msg.textContent = "Select a Solana pair from the scanner or new-pool list.";
       return;
@@ -1405,6 +1445,41 @@
   });
   document.getElementById("rules-form").addEventListener("change", function () { readBotForm(); renderScanner(); });
   document.getElementById("paper-buy").addEventListener("click", manualBuy);
+  var approveBtn = document.getElementById("ticket-approve");
+  if (approveBtn) approveBtn.addEventListener("click", function () {
+    if (!openTicket) return;
+    var result = window.TraderFloTickets.approve(openTicket, Date.now());
+    document.getElementById("trade-msg").textContent = result.ok ? "Approved once. Submit the simulated fill before it expires." : result.error;
+    if (openTicket) showTicket(openTicket);
+  });
+  var submitBtn = document.getElementById("ticket-submit");
+  if (submitBtn) submitBtn.addEventListener("click", function () {
+    if (!openTicket) return;
+    var before = state.cash;
+    var result = window.TraderFloTickets.submit(openTicket, { price: ui.selected && ui.selected.price, liq: ui.selected && ui.selected.liq }, Date.now());
+    if (result.ok && (openTicket.status === "filled" || openTicket.status === "partially filled")) {
+      var spent = Number(openTicket.filledQty) * Number(openTicket.fillPrice);
+      try {
+        paperBuy(ui.selected, spent, activeBot().id, false, "approved ticket " + openTicket.id);
+        openTicket.expectedDelta = -(spent + Number(openTicket.fee || 0));
+        openTicket.actualDelta = state.cash - before;
+        openTicket.pnl = openTicket.actualDelta;
+      } catch (err) {
+        openTicket.status = "unresolved";
+        document.getElementById("trade-msg").textContent = err.message + " Not retried.";
+      }
+    } else if (!result.ok) {
+      document.getElementById("trade-msg").textContent = result.error || openTicket.status;
+    }
+    showTicket(openTicket);
+    render();
+  });
+  var cancelBtn = document.getElementById("ticket-cancel");
+  if (cancelBtn) cancelBtn.addEventListener("click", function () {
+    if (!openTicket) return;
+    window.TraderFloTickets.cancel(openTicket);
+    showTicket(openTicket);
+  });
   document.getElementById("paper-sell").addEventListener("click", manualClose);
   document.getElementById("export-fills").addEventListener("click", exportFills);
   var exportLog = document.getElementById("export-log");
@@ -1443,9 +1518,9 @@
       loadChart(true);
     });
   });
-  document.getElementById("major-btc").addEventListener("click", function () { loadMajorCandles("BTC"); });
-  document.getElementById("major-eth").addEventListener("click", function () { loadMajorCandles("ETH"); });
-  document.getElementById("major-sol").addEventListener("click", function () { loadMajorCandles("SOL"); });
+  document.getElementById("major-btc").addEventListener("click", function () { loadMajorCandles("BTC"); connectBook("BTC-USD"); });
+  document.getElementById("major-eth").addEventListener("click", function () { loadMajorCandles("ETH"); connectBook("ETH-USD"); });
+  document.getElementById("major-sol").addEventListener("click", function () { loadMajorCandles("SOL"); connectBook("SOL-USD"); });
   document.querySelectorAll("[data-preset]").forEach(function (btn) {
     btn.addEventListener("click", function () { applyPreset(btn.getAttribute("data-preset")); });
   });
@@ -1555,6 +1630,45 @@
   }
 
   document.querySelectorAll(".panel .body").forEach(function (el) { el.tabIndex = 0; });
+  var bookSocket = null;
+  function connectBook(product) {
+    var note = document.getElementById("book-note");
+    if (!note) return;
+    if (bookSocket) {
+      try { bookSocket.close(); } catch (e) { /* ignore */ }
+    }
+    note.textContent = "Connecting to the Coinbase public feed for " + product + ".";
+    try {
+      bookSocket = new WebSocket("wss://ws-feed.exchange.coinbase.com");
+    } catch (err) {
+      note.textContent = "The public book feed is unavailable in this browser.";
+      return;
+    }
+    bookSocket.onerror = function () { note.textContent = "The Coinbase public feed did not connect."; };
+    bookSocket.onopen = function () {
+      bookSocket.send(JSON.stringify({ type: "subscribe", product_ids: [product], channels: ["ticker", "matches"] }));
+    };
+    bookSocket.onmessage = function (event) {
+      var msg;
+      try { msg = JSON.parse(event.data); } catch (e) { return; }
+      if (msg.type === "ticker") {
+        var bid = document.getElementById("book-bid");
+        var ask = document.getElementById("book-ask");
+        if (bid) bid.textContent = msg.best_bid || "—";
+        if (ask) ask.textContent = msg.best_ask || "—";
+        note.textContent = "Live top of book for " + product + ".";
+      }
+      if (msg.type === "match" || msg.type === "last_match") {
+        var list = document.getElementById("book-trades");
+        if (!list) return;
+        var li = document.createElement("li");
+        li.textContent = (msg.side || "") + " " + (msg.size || "") + " @ " + (msg.price || "");
+        list.insertBefore(li, list.firstChild);
+        while (list.children.length > 8) list.removeChild(list.lastChild);
+      }
+    };
+  }
+
   render();
   if (localStorage.getItem("traderflo_intro_v1") !== "done") document.getElementById("onboard").hidden = false;
   cycle();

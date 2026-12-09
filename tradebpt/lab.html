@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://s3.tradingview.com https://www.tradingview.com; connect-src 'self' https://api.coingecko.com https://api.kraken.com https://api.exchange.coinbase.com https://api.hyperliquid.xyz https://formsubmit.co; worker-src 'self'; form-action 'self' https://formsubmit.co https://buy.stripe.com; frame-src 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Strategy lab · TraderFlo</title>
+<meta name="description" content="Walk-forward paper lab for TraderFlo. Simulated rules on public daily candles. Not a track record.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TraderFlo">
+<meta property="og:title" content="Strategy lab · TraderFlo">
+<meta property="og:description" content="Walk-forward paper lab for TraderFlo. Simulated rules on public daily candles. Not a track record.">
+<meta property="og:url" content="https://yarosim.github.io/yarosecurity/tradebpt/lab.html">
+<meta property="og:image" content="https://yarosim.github.io/yarosecurity/favicon.svg">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#070b12">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap bar">
+<a class="logo" href="index.html">TraderFlo <span>by Yaro Security</span></a>
+<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+<nav id="site-nav" class="nav" aria-label="Primary"><a href="desk.html">Desk</a><a href="lab.html" aria-current="page">Lab</a><a href="review.html">Review</a><a href="index.html">Markets</a><a href="pricing.html">Pricing</a></nav>
+<span class="plan-pill" data-plan-pill>Free</span>
+</div></header>
+<p class="wrap disclaimer"><strong>Simulated.</strong> The lab replays rules on past prices. It is not a forecast and not financial advice.</p>
+<main id="main" class="wrap">
+<h1>Strategy lab</h1>
+<p id="lab-tier" class="fine"></p>
+<p id="lab-note" class="source-note">Scout proposes one rule change per round. Judge replays fees, slippage, and the out-of-sample window. Risk kills a run above 120 trades per 30 days or a day worse than −4%.</p>
+<div class="form-actions">
+<label>Market <select id="lab-market"><option value="BTC-USD">BTC-USD daily</option><option value="ETH-USD">ETH-USD daily</option></select></label>
+<label>Allocator <select id="lab-method"><option value="equal">Equal weight</option><option value="inverse-vol">Inverse vol</option><option value="min-variance">Min variance</option></select></label>
+<button type="button" class="btn" id="lab-run">Run lab</button>
+<button type="button" class="btn ghost" id="lab-export" hidden>Export tearsheet</button>
+</div>
+<div class="table-wrap"><table class="cards" id="lab-table"><thead><tr><th>Family</th><th>Round</th><th>Decision</th><th>Out of sample</th><th>Reason</th></tr></thead><tbody id="lab-ledger"></tbody></table></div>
+<p id="lab-graduate"></p>
+<p id="lab-basic"></p>
+<p id="lab-stress" class="gate" hidden></p>
+<p id="lab-alloc" class="gate" hidden></p>
+</main>
+<footer class="site-footer"><div class="wrap"><a href="desk.html">Desk</a> · <a href="pricing.html">Pricing</a></div></footer>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script src="indicators.js"></script>
+<script src="tearsheet.js"></script>
+<script src="portfolio.js"></script>
+<script src="lab.js"></script>
+</body>
+</html>

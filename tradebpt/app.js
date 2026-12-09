@@ -115,12 +115,16 @@
     }).catch(function () {});
   }
 
-  function fetchJson(url) {
+  function fetchJson(url, options) {
+    var opts = options || {};
     var ctrl = typeof AbortController === "function" ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 12000);
+    var headers = { Accept: "application/json" };
+    if (opts.headers) Object.keys(opts.headers).forEach(function (key) { headers[key] = opts.headers[key]; });
     return fetch(url, {
-      method: "GET",
-      headers: { Accept: "application/json" },
+      method: opts.method || "GET",
+      headers: headers,
+      body: opts.body,
       signal: ctrl ? ctrl.signal : undefined
     }).then(function (res) {
       clearTimeout(timer);
