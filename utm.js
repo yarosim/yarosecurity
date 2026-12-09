@@ -5,9 +5,15 @@
    - fills the hidden "utm" field on the signup form */
 (function () {
   try {
-    var tq = new URLSearchParams(window.location.search), tm = document.getElementById("thanks-msg");
-    if (tm && (tq.get("feedback") === "thanks" || tq.get("signup") === "thanks")) { tm.hidden = false; }
-  } catch (e) { /* message stays hidden */ }
+    var tq = new URLSearchParams(window.location.search);
+    if (tq.get("feedback") === "thanks" || tq.get("signup") === "thanks") {
+      var tm = document.createElement("div");
+      tm.id = "thanks-msg"; tm.setAttribute("role", "status"); tm.setAttribute("aria-live", "polite");
+      tm.setAttribute("style", "background:#0e2438;border-bottom:1px solid #223052;color:#34d399;text-align:center;padding:12px 16px;font-weight:600");
+      tm.textContent = "Thank you, we got your message.";
+      document.body.insertBefore(tm, document.body.firstChild);
+    }
+  } catch (e) { /* no message */ }
   var OK = /^[A-Za-z0-9_-]{1,40}$/, KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content"], tags = {};
   function clean(o) { var r = {}; KEYS.forEach(function (k) { if (o && typeof o[k] === "string" && OK.test(o[k])) { r[k] = o[k]; } }); return r; }
   try {
