@@ -1,4 +1,4 @@
-# CMMC 2.0 Readiness Toolkit — NIST SP 800-171 Rev 2 Self-Assessment Checklist
+# CMMC / NIST SP 800-171 Rev 2 Self-Check: Free Sample
 
 All 110 security requirements, 14 families. For each: plain-English requirement, small-supplier implementation, evidence, common gaps. Mark status in `gap-tracker.csv`. A control only counts MET if you can show an assessor the evidence.
 
@@ -60,4 +60,6 @@ All 110 security requirements, 14 families. For each: plain-English requirement,
 
 
 ---
-Free sample (first section) of the CMMC Readiness Toolkit. Full 110-control checklist, gap tracker and SPRS guide: https://buy.stripe.com/aFa3cv0jOfJG0Fc1Z22Ji23
+Free sample: the first section (Access Control) of the NIST SP 800-171 Rev 2 self-assessment checklist.
+
+Want a scored report with a 30-day plan? The Security Self-Assessment Report ($149) turns your questionnaire answers into a weighted score and prioritized fixes: https://buy.stripe.com/9B6fZh5E8cxu87E6fi2Jk0O
