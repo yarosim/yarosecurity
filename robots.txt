@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://yarosim.github.io/yarosecurity/sitemap.xml

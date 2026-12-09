@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://s3.tradingview.com https://www.tradingview.com; connect-src 'self' https://api.coingecko.com https://api.kraken.com https://api.exchange.coinbase.com https://api.dexscreener.com https://api.geckoterminal.com https://api.rugcheck.xyz https://formsubmit.co; form-action 'self' https://formsubmit.co https://buy.stripe.com; frame-src https://www.tradingview-widget.com https://www.tradingview.com https://s.tradingview.com; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Paper Trading Simulator for Crypto | TraderFlo</title>
+<meta name="description" content="How the TraderFlo crypto paper desk simulates a fill from public prices. No wallet, no live order, no profit claim.">
+<link rel="canonical" href="https://yarosim.github.io/yarosecurity/tradebpt/paper-trading-simulator-crypto.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TraderFlo">
+<meta property="og:title" content="Paper Trading Simulator for Crypto | TraderFlo">
+<meta property="og:description" content="How the TraderFlo crypto paper desk simulates a fill from public prices. No wallet, no live order, no profit claim.">
+<meta property="og:url" content="https://yarosim.github.io/yarosecurity/tradebpt/paper-trading-simulator-crypto.html">
+<meta property="og:image" content="https://yarosim.github.io/yarosecurity/tradebpt/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Paper Trading Simulator for Crypto | TraderFlo">
+<meta name="twitter:description" content="How the TraderFlo crypto paper desk simulates a fill from public prices. No wallet, no live order, no profit claim.">
+<meta name="twitter:image" content="https://yarosim.github.io/yarosecurity/tradebpt/assets/og.png">
+<meta name="theme-color" content="#070b12">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Does the simulator place a real crypto order?","acceptedAnswer":{"@type":"Answer","text":"No. A paper fill is recorded in this browser from a public price. TraderFlo does not connect a wallet and does not send an order to an exchange."}},
+{"@type":"Question","name":"Where does the price come from?","acceptedAnswer":{"@type":"Answer","text":"The desk and the markets page read public market data. The fill uses that price, plus a fee and slippage based on pool liquidity. It is not a promise of the price you would get live."}},
+{"@type":"Question","name":"What can I do without paying?","acceptedAnswer":{"@type":"Answer","text":"The free tier includes the scanner, the new-pair list, the chart, a RugCheck lookup, and manual paper trades. Stops and take-profit while the tab is open are on the Pro plan."}},
+{"@type":"Question","name":"Will a paper result tell me what to trade?","acceptedAnswer":{"@type":"Answer","text":"No. Paper results are a rehearsal. They leave out the parts of a live fill that this page cannot see, and they are not financial advice."}}
+]}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap bar">
+<a class="logo" href="index.html">TraderFlo <span>by Yaro Security</span></a>
+<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+<nav id="site-nav" class="nav" aria-label="Primary"><a href="desk.html">Desk</a><a href="index.html">Markets</a><a href="calculators.html">Calculators</a><a href="backtest.html">Backtest</a><a href="journal.html">Journal</a><a href="alerts.html">Alerts</a><a href="pricing.html">Pricing</a></nav>
+<span class="plan-pill" data-plan-pill>Free</span>
+</div></header>
+<p class="wrap disclaimer"><strong>Simulated.</strong> TraderFlo is educational paper tooling. It is not financial advice, a broker, or a way to send live orders. Paper trading / simulation only.</p>
+<main id="main" class="wrap">
+<h1>Paper trading simulator for crypto</h1>
+<p class="lead">A paper trade is a rehearsal. You pick a size, the desk records a fill at a public price, and the coins never leave an exchange because no exchange was asked.</p>
+
+<h2>What the desk actually does</h2>
+<ol>
+<li>The scanner and the new-pair list show public market rows. You choose one.</li>
+<li>A manual paper buy records a simulated fill at the last public price, with a fee and slippage taken from pool liquidity. The first-run note on the desk says the same thing.</li>
+<li>The fill stays in this browser. You can reset the virtual balance. There is no wallet connect and no live order.</li>
+</ol>
+<p>That is the free tier: scanner, new pairs, chart, RugCheck lookup, and manual paper trades. Pro ($19/month) adds one automated paper bot and stop / take-profit while this tab stays open. Elite ($49/month) raises the paper-bot limit to three configs. Prices and the limits are on the <a href="pricing.html">pricing page</a>.</p>
+
+<h2>What a simulation leaves out</h2>
+<ul>
+<li>A live order can miss, partially fill, or move the pool. The paper fill does not do that.</li>
+<li>Stops and take-profit on Pro run only while the tab is open. Closing the laptop pauses them.</li>
+<li>A backtest on daily prices, on the <a href="backtest.html">backtest page</a>, is a separate tool. Its label says the result is simulated and is not a track record.</li>
+</ul>
+<p>Educational, not financial advice. Nothing on this page is a claim about profits.</p>
+
+<div class="card" id="free">
+<h2>Open the free desk</h2>
+<p>Walk one pair through a simulated buy before you look at a paid plan.</p>
+<a class="btn" href="desk.html">Get the free paper-trading demo / free tier</a>
+<p class="hero-secondary"><a href="pricing.html">See Pro $19/mo</a></p>
+<p class="fine">Paper trading / simulation only.</p>
+</div>
+
+<h2>Questions</h2>
+<details><summary>Does the simulator place a real crypto order?</summary><p>No. A paper fill is recorded in this browser from a public price. TraderFlo does not connect a wallet and does not send an order to an exchange.</p></details>
+<details><summary>Where does the price come from?</summary><p>The desk and the markets page read public market data. The fill uses that price, plus a fee and slippage based on pool liquidity. It is not a promise of the price you would get live.</p></details>
+<details><summary>What can I do without paying?</summary><p>The free tier includes the scanner, the new-pair list, the chart, a RugCheck lookup, and manual paper trades. Stops and take-profit while the tab is open are on the Pro plan.</p></details>
+<details><summary>Will a paper result tell me what to trade?</summary><p>No. Paper results are a rehearsal. They leave out the parts of a live fill that this page cannot see, and they are not financial advice.</p></details>
+<p>Also: <a href="memecoin-rug-check.html">memecoin rug check, on paper</a> · <a href="paper-trading-dashboard.html">paper bot dashboard</a></p>
+</main>
+<footer class="site-footer"><div class="wrap">
+<p>TraderFlo by Yaro Security. Paper trading is simulated. Not financial advice.</p>
+<p>Related free tools: <a href="https://yarosim.github.io/traderflo/?utm_source=yarosecurity&amp;utm_medium=crosslink&amp;utm_campaign=traderflo">TraderFlo journal, position-size calculator, and backtester</a></p>
+</div></footer>
+<div id="sticky-cta" hidden>
+<a class="btn" href="desk.html">Get the free paper-trading demo / free tier</a>
+<p>Paper trading / simulation only.</p>
+</div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script src="../utm.js"></script>
+</body>
+</html>

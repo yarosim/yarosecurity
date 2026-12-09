@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://s3.tradingview.com https://www.tradingview.com; connect-src 'self' https://api.coingecko.com https://api.kraken.com https://api.exchange.coinbase.com https://api.dexscreener.com https://api.geckoterminal.com https://api.rugcheck.xyz https://formsubmit.co; form-action 'self' https://formsubmit.co https://buy.stripe.com; frame-src https://www.tradingview-widget.com https://www.tradingview.com https://s.tradingview.com; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memecoin Rug Check, on Paper | TraderFlo</title>
+<meta name="description" content="What the TraderFlo desk shows from a public RugCheck report, and why that report is not a buy or sell signal.">
+<link rel="canonical" href="https://yarosim.github.io/yarosecurity/tradebpt/memecoin-rug-check.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TraderFlo">
+<meta property="og:title" content="Memecoin Rug Check, on Paper | TraderFlo">
+<meta property="og:description" content="What the TraderFlo desk shows from a public RugCheck report, and why that report is not a buy or sell signal.">
+<meta property="og:url" content="https://yarosim.github.io/yarosecurity/tradebpt/memecoin-rug-check.html">
+<meta property="og:image" content="https://yarosim.github.io/yarosecurity/tradebpt/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Memecoin Rug Check, on Paper | TraderFlo">
+<meta name="twitter:description" content="What the TraderFlo desk shows from a public RugCheck report, and why that report is not a buy or sell signal.">
+<meta name="twitter:image" content="https://yarosim.github.io/yarosecurity/tradebpt/assets/og.png">
+<meta name="theme-color" content="#070b12">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Does a RugCheck report mean a token is safe?","acceptedAnswer":{"@type":"Answer","text":"No. The desk shows the public report for one Solana mint, including whether that report marks the mint rugged and any risk rows in it. The on-screen note says the report is informational and not a guarantee."}},
+{"@type":"Question","name":"Does the check buy the token?","acceptedAnswer":{"@type":"Answer","text":"No. Looking up a report does not send an order. A paper buy, if you place one, is simulated in this browser."}},
+{"@type":"Question","name":"What if the mint has no address on the row?","acceptedAnswer":{"@type":"Answer","text":"The desk does not call RugCheck for that row. It says the row has no mint address."}},
+{"@type":"Question","name":"Is this financial advice?","acceptedAnswer":{"@type":"Answer","text":"No. Educational paper tooling only. A report, a paper fill, and a backtest are not a recommendation to buy or sell."}}
+]}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap bar">
+<a class="logo" href="index.html">TraderFlo <span>by Yaro Security</span></a>
+<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+<nav id="site-nav" class="nav" aria-label="Primary"><a href="desk.html">Desk</a><a href="index.html">Markets</a><a href="calculators.html">Calculators</a><a href="backtest.html">Backtest</a><a href="journal.html">Journal</a><a href="alerts.html">Alerts</a><a href="pricing.html">Pricing</a></nav>
+<span class="plan-pill" data-plan-pill>Free</span>
+</div></header>
+<p class="wrap disclaimer"><strong>Simulated.</strong> A RugCheck report is not a guarantee that a token is safe or unsafe. TraderFlo is not financial advice and does not send live orders. Paper trading / simulation only.</p>
+<main id="main" class="wrap">
+<h1>Memecoin rug check, on paper</h1>
+<p class="lead">The desk can show a public RugCheck report for a Solana mint you select. Reading that report is not a trade, and a clean-looking report is not a reason to buy.</p>
+
+<h2>What you see</h2>
+<ul>
+<li>Select a pair from the scanner or the new-pool list. If that row has a mint address, the desk requests one public report.</li>
+<li>The panel says whether the report marks the mint rugged, and it lists the risk rows in the report. If the report has no risk rows, it says so.</li>
+<li>If the row has no mint address, RugCheck is not called.</li>
+<li>If the service rate-limits the request, the desk says to wait and select the token again. It does not invent a result.</li>
+</ul>
+<p>The same panel states that the report is informational. It is not a guarantee either way. TraderFlo does not add a score of its own on top of that report.</p>
+
+<h2>Paper only, after you look</h2>
+<p>A lookup does not buy anything. If you then place a buy on the desk, the fill is simulated in this browser from a public price. There is no wallet and no live order. The free tier includes the lookup and manual paper trades. See <a href="pricing.html">pricing</a> for what Pro and Elite add.</p>
+<p>Educational, not financial advice. This page does not claim that any check would have avoided a loss, and it does not name a return.</p>
+
+<div class="card" id="free">
+<h2>Try the lookup on the free desk</h2>
+<p>Select one mint, read the report, and leave it there if you want. A paper buy is a separate step.</p>
+<a class="btn" href="desk.html">Get the free paper-trading demo / free tier</a>
+<p class="hero-secondary"><a href="pricing.html">See Pro $19/mo</a></p>
+<p class="fine">Paper trading / simulation only.</p>
+</div>
+
+<h2>Questions</h2>
+<details><summary>Does a RugCheck report mean a token is safe?</summary><p>No. The desk shows the public report for one Solana mint, including whether that report marks the mint rugged and any risk rows in it. The on-screen note says the report is informational and not a guarantee.</p></details>
+<details><summary>Does the check buy the token?</summary><p>No. Looking up a report does not send an order. A paper buy, if you place one, is simulated in this browser.</p></details>
+<details><summary>What if the mint has no address on the row?</summary><p>The desk does not call RugCheck for that row. It says the row has no mint address.</p></details>
+<details><summary>Is this financial advice?</summary><p>No. Educational paper tooling only. A report, a paper fill, and a backtest are not a recommendation to buy or sell.</p></details>
+<p>Also: <a href="paper-trading-simulator-crypto.html">paper trading simulator</a> · <a href="paper-trading-dashboard.html">paper bot dashboard</a></p>
+</main>
+<footer class="site-footer"><div class="wrap">
+<p>TraderFlo by Yaro Security. Paper trading is simulated. Not financial advice.</p>
+<p>Related free tools: <a href="https://yarosim.github.io/traderflo/?utm_source=yarosecurity&amp;utm_medium=crosslink&amp;utm_campaign=traderflo">TraderFlo journal, position-size calculator, and backtester</a></p>
+</div></footer>
+<div id="sticky-cta" hidden>
+<a class="btn" href="desk.html">Get the free paper-trading demo / free tier</a>
+<p>Paper trading / simulation only.</p>
+</div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script src="../utm.js"></script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://formsubmit.co; form-action 'self' https://formsubmit.co https://buy.stripe.com; frame-src 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>CMMC Level 2 Self-Assessment Checklist | YaRo Security</title>
+<meta name="description" content="A practical CMMC Level 2 self-assessment checklist: scope, the 14 NIST SP 800-171 families, evidence, and SPRS. Not a certification.">
+<link rel="canonical" href="https://yarosim.github.io/yarosecurity/cmmc-level-2-self-assessment.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="YaRo Security">
+<meta property="og:title" content="CMMC Level 2 Self-Assessment Checklist | YaRo Security">
+<meta property="og:description" content="A practical CMMC Level 2 self-assessment checklist: scope, the 14 NIST SP 800-171 families, evidence, and SPRS. Not a certification.">
+<meta property="og:url" content="https://yarosim.github.io/yarosecurity/cmmc-level-2-self-assessment.html">
+<meta property="og:image" content="https://yarosim.github.io/yarosecurity/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CMMC Level 2 Self-Assessment Checklist | YaRo Security">
+<meta name="twitter:description" content="A practical CMMC Level 2 self-assessment checklist: scope, the 14 NIST SP 800-171 families, evidence, and SPRS. Not a certification.">
+<meta name="twitter:image" content="https://yarosim.github.io/yarosecurity/assets/og.png">
+<style>
+:root{--bg:#0b1220;--card:#121b2e;--line:#223052;--accent:#38bdf8;--accent2:#34d399;--text:#e6edf7;--muted:#9fb0c7}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+body{background:var(--bg);color:var(--text);line-height:1.65}
+.wrap{max-width:820px;margin:0 auto;padding:28px 24px 120px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0 24px}
+.brand{color:var(--accent);font-weight:700;letter-spacing:2px;text-transform:uppercase;text-decoration:none}
+nav a.l{color:var(--muted);text-decoration:none;font-size:14px}
+h1{font-size:clamp(28px,5vw,36px);line-height:1.2;margin-bottom:10px}
+h2{font-size:22px;margin:32px 0 10px}
+p,li{color:var(--muted)}
+p{margin-bottom:12px}
+ul,ol{margin:0 0 12px 22px}
+li{margin-bottom:6px}
+a{color:var(--accent)}
+strong{color:var(--text)}
+.btn{display:inline-block;background:var(--accent2);color:#04121f;font-weight:700;padding:11px 18px;border-radius:9px;text-decoration:none}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin:24px 0}
+form{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+label{color:var(--text);font-size:14px}
+input[type=email]{padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:#0b1220;color:var(--text);min-width:min(100%,240px);font-size:16px}
+button{background:var(--accent2);color:#04121f;font-weight:700;border:0;border-radius:9px;padding:11px 18px;font-size:15px;cursor:pointer}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600}
+details p{margin-top:8px}
+.small{font-size:13px}
+footer{color:var(--muted);font-size:13px;border-top:1px solid #1c2a47;margin-top:36px;padding-top:18px}
+#sticky-cta[hidden]{display:none}
+#sticky-cta{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#0e2438;border-top:1px solid var(--line);padding:10px 12px 16px;text-align:center}
+#sticky-cta p{margin:6px 0 0;font-size:13px}
+body.has-sticky-cta{padding-bottom:160px}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is this checklist a CMMC certification?","acceptedAnswer":{"@type":"Answer","text":"No. It is a planning aid for a self-assessment. It is not a CMMC certification, a government assessment, or legal advice, and it does not guarantee an assessment result."}},{"@type":"Question","name":"How many requirements are in Level 2?","acceptedAnswer":{"@type":"Answer","text":"Level 2 follows the 110 security requirements in NIST SP 800-171 Rev 2, grouped in 14 families. Level 1 is a smaller set, from FAR 52.204-21, for federal contract information."}},{"@type":"Question","name":"When does a requirement count as met?","acceptedAnswer":{"@type":"Answer","text":"When you can show evidence that the practice is in place, not when it is only written in a policy. If you cannot show it, record the gap and the plan to close it."}},{"@type":"Question","name":"Where do I start if I only want the Access Control section?","acceptedAnswer":{"@type":"Answer","text":"The free sample on this site is the Access Control family, 22 requirements, with a place to note evidence. The rest of this page is the wider checklist around that family."}}]}
+</script>
+</head>
+<body>
+<div class="wrap">
+<nav><a class="brand" href="index.html">YaRo Security</a><a class="l" href="cmmc/index.html">CMMC status</a></nav>
+<h1>CMMC Level 2 self-assessment checklist</h1>
+<p>Level 2 is the self-assessment used when a contract involves Controlled Unclassified Information. This page is a working checklist for a small supplier. It is general information, not legal advice, and not a certification.</p>
+<p class="small">No guarantee of certification or audit outcome. For what the Department of War has said about Phase 2, read the <a href="cmmc/index.html">CMMC status guide</a> and the sources linked there.</p>
+
+<h2>Before you score anything</h2>
+<ol>
+<li><strong>Find the information you actually hold.</strong> Federal contract information and controlled unclassified information are not the same. Read the clauses in the contract, including FAR 52.204-21 and DFARS 252.204-7012, and ask the prime if you are unsure.</li>
+<li><strong>Draw the boundary.</strong> List the systems, people, and facilities that store, process, or transmit that information. A requirement is scored inside that boundary.</li>
+<li><strong>Name an owner for the assessment.</strong> One person can collect evidence. A second person, even if that is the business owner, should review the score so the same person is not marking their own work as done.</li>
+</ol>
+
+<h2>The 14 families</h2>
+<p>NIST SP 800-171 Revision 2 organizes the 110 Level 2 requirements into these families. Score each requirement only with evidence you can show.</p>
+<ul>
+<li>3.1 Access Control (22). The <a href="nist-800-171-access-control.html">access-control page</a> lists each requirement. The <a href="#free">free sample</a> is this family as a worksheet.</li>
+<li>3.2 Awareness and Training</li>
+<li>3.3 Audit and Accountability</li>
+<li>3.4 Configuration Management</li>
+<li>3.5 Identification and Authentication</li>
+<li>3.6 Incident Response</li>
+<li>3.7 Maintenance</li>
+<li>3.8 Media Protection</li>
+<li>3.9 Personnel Security</li>
+<li>3.10 Physical Protection</li>
+<li>3.11 Risk Assessment</li>
+<li>3.12 Security Assessment</li>
+<li>3.13 System and Communications Protection</li>
+<li>3.14 System and Information Integrity</li>
+</ul>
+<p>The requirement text is in <a href="https://csrc.nist.gov/pubs/sp/800/171/r2/upd1/final">NIST SP 800-171 Rev 2</a>. Use that publication, not a paraphrase, when you decide whether a practice is met.</p>
+
+<h2>For each requirement</h2>
+<ol>
+<li>Copy the requirement statement from NIST.</li>
+<li>Write how your shop meets it, in one or two sentences, naming the system.</li>
+<li>Attach evidence: a screenshot, an export, a ticket, a signed procedure, or a photo of a physical control. A policy with no matching configuration is not evidence that the control is operating.</li>
+<li>Mark it met, not met, or not applicable. If you mark not applicable, write why that system is outside the boundary.</li>
+<li>If it is not met, add a plan of action with an owner and a date. The status guide summarizes the DoD's statement on plans of action for Level 2 (Self).</li>
+</ol>
+
+<h2>After the score</h2>
+<ul>
+<li>Keep a system security plan that matches the boundary you scored.</li>
+<li>Enter the summary in the Supplier Performance Risk System when the contract requires it. DFARS 252.204-7019 is the clause that asks offerors for a current assessment score. The text is at <a href="https://www.law.cornell.edu/cfr/text/48/252.204-7019">48 CFR 252.204-7019</a>.</li>
+<li>Affirm on the schedule the rule requires, and score again when the system or the contract changes.</li>
+</ul>
+
+<div class="box" id="free">
+<h2>Free: the Access Control worksheet</h2>
+<p>One benefit: you can see how a single family is written up, including a place for evidence, before you score the other 13.</p>
+<form action="https://formsubmit.co/pnsgloballlc@gmail.com" method="POST">
+<input type="hidden" name="_subject" value="[SIGNUP] yarosecurity">
+<input type="hidden" name="_next" value="https://yarosim.github.io/yarosecurity/free/">
+<input type="hidden" name="_template" value="table">
+<input type="hidden" name="source" value="yarosecurity-l2-checklist">
+<input type="hidden" name="utm" value="" data-utm>
+<input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+<label>Email <input type="email" name="email" required autocomplete="email"></label>
+<button type="submit">Get the free CMMC/NIST 800-171 self-check sample</button>
+</form>
+<p class="small" style="margin-top:12px">We use your email only to send this and occasional updates about this product. Unsubscribe any time by replying "stop". No guarantee of certification or audit outcome.</p>
+<p style="margin-top:12px">Want a scored report from your own answers, not a certification? <a href="index.html#p2">See the $149 security self-assessment</a>.</p>
+</div>
+
+<h2>Questions</h2>
+<details><summary>Is this checklist a CMMC certification?</summary><p>No. It is a planning aid for a self-assessment. It is not a CMMC certification, a government assessment, or legal advice, and it does not guarantee an assessment result.</p></details>
+<details><summary>How many requirements are in Level 2?</summary><p>Level 2 follows the 110 security requirements in NIST SP 800-171 Rev 2, grouped in 14 families. Level 1 is a smaller set, from FAR 52.204-21, for federal contract information.</p></details>
+<details><summary>When does a requirement count as met?</summary><p>When you can show evidence that the practice is in place, not when it is only written in a policy. If you cannot show it, record the gap and the plan to close it.</p></details>
+<details><summary>Where do I start if I only want the Access Control section?</summary><p>The free sample on this site is the Access Control family, 22 requirements, with a place to note evidence. The rest of this page is the wider checklist around that family.</p></details>
+
+<p>Related: <a href="nist-800-171-access-control.html">access control requirements</a> · <a href="hipaa-small-practice-policies.html">HIPAA policies for a small practice</a> · <a href="cmmc/index.html">CMMC status, with DoD sources</a></p>
+<footer>General information, not legal advice. YaRo Security is not a CMMC certification body. <a href="index.html">Back to YaRo Security</a></footer>
+</div>
+<div id="sticky-cta" hidden>
+<a class="btn" href="#free">Get the free CMMC/NIST 800-171 self-check sample</a>
+<p>No guarantee of certification or audit outcome.</p>
+</div>
+<script src="utm.js"></script>
+</body>
+</html>

@@ -12,8 +12,14 @@
 <meta property="og:title" content="Pricing · TraderFlo">
 <meta property="og:description" content="TraderFlo plans: Free, Pro at $19 per month, and Elite at $49 per month. Paper trading only.">
 <meta property="og:url" content="https://yarosim.github.io/yarosecurity/tradebpt/pricing.html">
-<meta property="og:image" content="https://yarosim.github.io/yarosecurity/favicon.svg">
-<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://yarosim.github.io/yarosecurity/tradebpt/pricing.html">
+<meta property="og:image" content="https://yarosim.github.io/yarosecurity/tradebpt/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://yarosim.github.io/yarosecurity/tradebpt/assets/og.png">
+<meta name="twitter:title" content="Pricing · TraderFlo">
+<meta name="twitter:description" content="TraderFlo plans: Free, Pro at $19 per month, and Elite at $49 per month. Paper trading only.">
 <meta name="theme-color" content="#070b12">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.json">
@@ -35,8 +41,8 @@
 <p>Tier gating is client-side. After checkout, Stripe returns you to this site with a plan flag that is stored in this browser. This static site cannot verify a subscription. A real check would need a backend.</p>
 <div class="grid-3" id="pricing">
 <article class="card price-card"><h2>Free</h2><p class="amount">$0</p><ul><li>Desk, scanner, new pairs, chart</li><li>Manual paper trades</li><li>RugCheck lookup</li><li>Calculators and checklist</li><li>Journal, analytics, and CSV</li></ul><a class="btn ghost" href="desk.html">Use the free desk</a></article>
-<article class="card price-card featured"><h2>Pro</h2><p class="amount">$19 <small>/month</small></p><ul><li>Everything in Free</li><li>One automated paper bot</li><li>Stop and take-profit while the tab is open</li><li>Price alerts</li><li>SMA backtest</li></ul><a class="btn" data-checkout="pro" data-checkout-label="Subscribe to Pro — $19/month" href="mailto:pnsgloballlc@gmail.com?subject=TraderFlo%20Pro">Coming soon</a></article>
-<article class="card price-card"><h2>Elite</h2><p class="amount">$49 <small>/month</small></p><ul><li>Everything in Pro</li><li>Three paper bot configs at once</li><li>EMA, RSI, and Donchian backtests</li><li>Strategy comparison</li></ul><a class="btn secondary" data-checkout="elite" data-checkout-label="Subscribe to Elite — $49/month" href="mailto:pnsgloballlc@gmail.com?subject=TraderFlo%20Elite">Coming soon</a></article>
+<article class="card price-card featured"><h2>Pro</h2><p class="amount">$19 <small>/month</small></p><ul><li>Everything in Free</li><li>One automated paper bot</li><li>Stop and take-profit while the tab is open</li><li>Price alerts</li><li>SMA backtest</li></ul><a class="btn" data-checkout="pro" data-checkout-label="Subscribe to Pro — $19/month" href="https://buy.stripe.com/00wdR90jOapmew26fi2Jk0M">Subscribe to Pro — $19/month</a></article>
+<article class="card price-card"><h2>Elite</h2><p class="amount">$49 <small>/month</small></p><ul><li>Everything in Pro</li><li>Three paper bot configs at once</li><li>EMA, RSI, and Donchian backtests</li><li>Strategy comparison</li></ul><a class="btn secondary" data-checkout="elite" data-checkout-label="Subscribe to Elite — $49/month" href="https://buy.stripe.com/aFacN5feIcxubjQ1Z22Jk0L">Subscribe to Elite — $49/month</a></article>
 </div>
 <h2>Questions</h2>
 <details><summary>Is this live trading?</summary><p>No. Fills are simulated in your browser. TraderFlo does not connect a wallet and does not send orders.</p></details>
@@ -48,6 +54,8 @@
 <input type="hidden" name="_captcha" value="false">
 <input type="hidden" name="_template" value="table">
 <input type="hidden" name="_next" value="https://yarosim.github.io/yarosecurity/tradebpt/pricing.html?feedback=thanks">
+<input type="hidden" name="source" value="traderflo-pricing">
+<input type="hidden" name="utm" value="" data-utm>
 <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
 <label class="field">Question <textarea name="message" required></textarea></label>
 <label class="field">Email <input type="email" name="email"></label>
