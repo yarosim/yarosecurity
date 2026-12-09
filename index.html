@@ -215,5 +215,20 @@
 <input type="hidden" name="_subject" value="[FEEDBACK] yarosecurity"><input type="hidden" name="_captcha" value="false"><input type="hidden" name="_template" value="table"><input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off"><input type="hidden" name="_next" value="https://yarosim.github.io/yarosecurity/?feedback=thanks">
 <label for="ux-fb-msg"><strong>Feedback?</strong> Tell us what would make this more useful.</label><br><textarea id="ux-fb-msg" name="message" required rows="3" style="width:100%;max-width:560px;padding:10px;border:1px solid #555;border-radius:6px"></textarea><br><label for="ux-fb-email">Email (optional)</label> <input id="ux-fb-email" type="email" name="email" style="padding:8px;border:1px solid #555;border-radius:6px"> <button type="submit" style="padding:10px 16px;border:0;border-radius:6px;background:#1a56db;color:#fff;font-weight:700;cursor:pointer">Send feedback</button></form>
 </section>
+<!-- ux-thanks v1: shows a visible confirmation after the FormSubmit redirect -->
+<script>
+(function(){
+  var p = new URLSearchParams(window.location.search);
+  var msg = p.get('signup') === 'thanks' ? 'Thanks, we received your email address.' : (p.get('feedback') === 'thanks' ? 'Thanks, we received your feedback.' : '');
+  if (!msg) return;
+  var box = document.createElement('div');
+  box.setAttribute('role', 'status');
+  box.style.cssText = 'max-width:960px;margin:16px auto;padding:12px 16px;border:1px solid #2a7a3b;border-radius:6px;background:#eaf7ee;color:#14391f;font:16px/1.5 system-ui,sans-serif';
+  box.textContent = msg;
+  var host = document.getElementById('feedback');
+  if (host && host.parentNode) { host.parentNode.insertBefore(box, host); } else { document.body.insertBefore(box, document.body.firstChild); }
+  box.scrollIntoView({block:'center'});
+})();
+</script>
 </body>
 </html>
