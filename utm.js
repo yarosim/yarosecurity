@@ -4,6 +4,10 @@
    - adds client_reference_id to Stripe payment links (shows on the Stripe payment)
    - fills the hidden "utm" field on the signup form */
 (function () {
+  try {
+    var tq = new URLSearchParams(window.location.search), tm = document.getElementById("thanks-msg");
+    if (tm && (tq.get("feedback") === "thanks" || tq.get("signup") === "thanks")) { tm.hidden = false; }
+  } catch (e) { /* message stays hidden */ }
   var OK = /^[A-Za-z0-9_-]{1,40}$/, KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content"], tags = {};
   function clean(o) { var r = {}; KEYS.forEach(function (k) { if (o && typeof o[k] === "string" && OK.test(o[k])) { r[k] = o[k]; } }); return r; }
   try {
