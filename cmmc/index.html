@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://formsubmit.co; form-action 'self' https://formsubmit.co https://buy.stripe.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<title>CMMC in December 2026: what is required now, with DoD sources | YaRo Security</title>
+<meta name="description" content="CMMC Phase 2 was suspended on July 13, 2026. A plain-English summary of what is still required (Level 1 and Level 2 self-assessments, NIST SP 800-171, DFARS 7012), with links to the DoD sources.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="YaRo Security">
+<meta property="og:title" content="CMMC in December 2026: what is required now">
+<meta property="og:description" content="Phase 2 is suspended, self-assessments are not. A plain-English summary with DoD sources.">
+<meta property="og:url" content="https://yarosim.github.io/yarosecurity/cmmc/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="CMMC in December 2026: what is required now">
+<meta name="twitter:description" content="Phase 2 is suspended, self-assessments are not. A plain-English summary with DoD sources.">
+<style>
+:root{--bg:#0b1220;--card:#121b2e;--line:#223052;--accent:#38bdf8;--accent2:#34d399;--text:#e6edf7;--muted:#9fb0c7}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+body{background:var(--bg);color:var(--text);line-height:1.65}
+.wrap{max-width:820px;margin:0 auto;padding:28px 24px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:8px 0 24px}
+.brand{color:var(--accent);font-weight:700;letter-spacing:2px;text-transform:uppercase;text-decoration:none}
+nav a.l{color:var(--muted);text-decoration:none;font-size:14px}
+h1{font-size:34px;line-height:1.2;margin-bottom:10px}
+h2{font-size:22px;margin:34px 0 10px}
+p,li{color:var(--muted)}
+p{margin-bottom:12px}
+ul,ol{margin:0 0 12px 22px}
+li{margin-bottom:6px}
+a{color:var(--accent)}
+strong{color:var(--text)}
+.asof{display:inline-block;background:#0e2438;border:1px solid var(--line);color:var(--accent);border-radius:999px;padding:5px 14px;font-size:13px;margin-bottom:14px}
+table{width:100%;border-collapse:collapse;margin:8px 0 16px;font-size:14px}
+th,td{border:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top;color:var(--muted)}
+th{color:var(--text);background:var(--card)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin:24px 0}
+.box h2{margin-top:0}
+.btn{display:inline-block;background:var(--accent2);color:#04121f;font-weight:700;padding:11px 20px;border-radius:9px;text-decoration:none;margin:6px 8px 6px 0}
+.btn.ghost{background:transparent;border:1px solid var(--accent);color:var(--accent)}
+form{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+input[type=email]{padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:#0b1220;color:var(--text);min-width:240px;font-size:15px}
+button{background:var(--accent2);color:#04121f;font-weight:700;border:0;border-radius:9px;padding:11px 20px;font-size:15px;cursor:pointer}
+.small{font-size:13px}
+footer{color:var(--muted);font-size:13px;border-top:1px solid #1c2a47;margin-top:36px;padding-top:18px}
+</style></head>
+<body><div class="wrap">
+<nav><a class="brand" href="../">YaRo Security</a><a class="l" href="../#packages">Packages</a></nav>
+<span class="asof">Checked December 9, 2026</span>
+<h1>CMMC in December 2026: what is required now, and what is not</h1>
+<p>The short version: the third-party certification step (Phase 2) is on hold, but the self-assessments and the NIST SP 800-171 requirements behind them are not. This page summarizes the DoD's own statements and links to them so you can check every line.</p>
+
+<h2>What the DoD has said</h2>
+<ul>
+<li><strong>Phase 1 started on November 10, 2025.</strong> The first phase of CMMC implementation began that day, as the Department of War (DoW) CIO's CMMC page states [1].</li>
+<li><strong>Phase 2 is suspended.</strong> Phase 2, which was scheduled for November 10, 2026 and would have added third-party (C3PAO) Level 2 assessments, was suspended on July 13, 2026. The DoW says "All Phase I self-assessment requirements remain firmly in place" [1].</li>
+<li><strong>Only self-assessments may be required for now.</strong> The July 13 memo says program offices may include only CMMC Level 1 (Self) or Level 2 (Self), and may not designate Level 2 (C3PAO) or Level 3 (DIBCAC) during the suspension [2].</li>
+<li><strong>The underlying requirements still apply.</strong> The same memo says the DFARS 252.204-7012 requirements remain in effect and that DoW will enforce NIST SP 800-171 Rev 2 through self-assessments and select government-led assessments [2].</li>
+<li><strong>It is under review.</strong> DoW describes a CMMC review and reform task force [1][2]. When we checked on December 9, 2026, the CIO page still described the program as paused in Phase 1. Check it before you make a decision, because it can change.</li>
+</ul>
+
+<h2>Level 1 and Level 2 (self) at a glance</h2>
+<table>
+<tr><th></th><th>Level 1 (Self)</th><th>Level 2 (Self)</th></tr>
+<tr><td>Protects</td><td>Federal Contract Information (FCI)</td><td>Controlled Unclassified Information (CUI)</td></tr>
+<tr><td>Requirements</td><td>15, from FAR 52.204-21</td><td>110, from NIST SP 800-171 Rev 2 (DFARS 252.204-7012)</td></tr>
+<tr><td>Assessment</td><td>Self-assessment every year</td><td>Self-assessment every three years</td></tr>
+<tr><td>Affirmation</td><td>After each assessment</td><td>After each assessment and every year after</td></tr>
+<tr><td>Results</td><td>Entered in SPRS</td><td>Entered in SPRS</td></tr>
+<tr><td>Plan of Action &amp; Milestones</td><td>Not permitted</td><td>Permitted within limits, closed out within 180 days</td></tr>
+</table>
+<p class="small">Source: DoW CIO "About CMMC" [1]. SPRS is the Supplier Performance Risk System. DFARS 252.204-7019 is the clause that asks offerors to have a current assessment's summary scores posted in SPRS [4].</p>
+
+<h2>What a small supplier can do this month</h2>
+<ol>
+<li><strong>Find out what you handle.</strong> Do you hold FCI, CUI, or both? Check the contract clauses (FAR 52.204-21, DFARS 252.204-7012) and ask your prime if unsure.</li>
+<li><strong>Run the self-assessment.</strong> Score yourself against the 15 or 110 requirements honestly. A requirement only counts as met if you can show evidence for it.</li>
+<li><strong>Write down the plan.</strong> Keep a system security plan and a list of what is not yet done, with owners and dates.</li>
+<li><strong>Post your score and affirm.</strong> Enter results in SPRS and affirm, then repeat the affirmation every year.</li>
+<li><strong>Do not wait for Phase 2.</strong> If your contracts include DFARS 252.204-7012, those requirements already apply, and a completed self-assessment means you are not starting from zero if the rules change.</li>
+</ol>
+
+<h2>What it costs, by the DoD's estimate</h2>
+<p>In the rule's cost analysis, DoD estimated that supporting a Level 2 self-assessment and affirmation costs a small entity $34,277, or $37,196 over three years including two annual affirmations. That estimate covers preparing, assessing, reporting and affirming. It does not cover fixing gaps [3]. Starting from a structured checklist is one way to keep your own preparation time down.</p>
+
+<div class="box">
+<h2>Start with the part that is free</h2>
+<p>Get the first section of our NIST SP 800-171 Rev 2 self-assessment checklist (Access Control, 22 requirements). Each requirement comes with the evidence an assessor would ask for and the gaps we see most often.</p>
+<form action="https://formsubmit.co/pnsgloballlc@gmail.com" method="POST">
+<input type="hidden" name="_subject" value="[SIGNUP] yarosecurity">
+<input type="hidden" name="_next" value="https://yarosim.github.io/yarosecurity/free/">
+<input type="hidden" name="_template" value="table">
+<input type="hidden" name="source" value="yarosecurity-cmmc-guide">
+<input type="hidden" name="utm" value="" data-utm>
+<input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+<label>Email <input type="email" name="email" required autocomplete="email"></label>
+<button type="submit">Send me the free sample</button>
+</form>
+<p class="small" style="margin-top:12px">We use your email only to send this and occasional updates about this product. Unsubscribe any time by replying "stop".</p>
+<p style="margin-top:12px">Ready for more?
+<a class="btn" href="https://vb3mfp-qd.myshopify.com/products/yarosecurity-cmmc-2-readiness-toolkit">CMMC 2.0 Readiness Toolkit, $49</a>
+<a class="btn ghost" href="https://buy.stripe.com/eVqeVdd6A40Y2Nk0UY2Ji16">AI Compliance Gap Analysis, $299</a></p>
+</div>
+
+<h2>Sources</h2>
+<ol class="small">
+<li>[1] DoW CIO, "About CMMC": <a href="https://dodcio.defense.gov/CMMC/About/">dodcio.defense.gov/CMMC/About</a></li>
+<li>[2] Under Secretary of War, memo 26-P-1023, "Implementing Department of War Chief Information Officer's Suspension of the Advancement to CMMC Phase 2 Requirements," July 13, 2026: <a href="https://dowcio.war.gov/Portals/0/Documents/Library/ImplementingSuspensionCMMC-PhaseII.pdf">dowcio.war.gov (PDF)</a></li>
+<li>[3] Federal Register, 89 FR 83092, "Cybersecurity Maturity Model Certification (CMMC) Program," October 15, 2024: <a href="https://www.federalregister.gov/documents/2024/10/15/2024-22905/cybersecurity-maturity-model-certification-cmmc-program">federalregister.gov</a></li>
+<li>[4] 48 CFR 252.204-7019: <a href="https://www.law.cornell.edu/cfr/text/48/252.204-7019">law.cornell.edu</a></li>
+<li>NIST SP 800-171 Rev 2: <a href="https://csrc.nist.gov/pubs/sp/800/171/r2/upd1/final">csrc.nist.gov</a></li>
+</ol>
+
+<footer>This page is general information, not legal advice. We are not a certification body and this is not a CMMC assessment. Our products and AI-produced reports are planning aids; you remain responsible for your own assessment and affirmation. <a href="../">Back to YaRo Security</a> · <a href="mailto:pnsgloballlc@gmail.com">Contact</a></footer>
+</div>
+<script src="../utm.js"></script>
+</body></html>
