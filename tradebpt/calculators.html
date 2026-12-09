@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://s3.tradingview.com https://www.tradingview.com; connect-src 'self' https://api.coingecko.com https://api.kraken.com https://api.exchange.coinbase.com https://api.dexscreener.com https://api.geckoterminal.com https://api.rugcheck.xyz https://formsubmit.co; form-action 'self' https://formsubmit.co https://buy.stripe.com; frame-src https://www.tradingview-widget.com https://www.tradingview.com https://s.tradingview.com; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Calculators · TraderFlo</title>
+<meta name="description" content="Position size, risk/reward, profit and loss, and compounding calculators. The rate you type is not a forecast.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TraderFlo">
+<meta property="og:title" content="Calculators · TraderFlo">
+<meta property="og:description" content="Position size, risk/reward, profit and loss, and compounding calculators. The rate you type is not a forecast.">
+<meta property="og:url" content="https://yarosim.github.io/yarosecurity/tradebpt/calculators.html">
+<meta property="og:image" content="https://yarosim.github.io/yarosecurity/favicon.svg">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#070b12">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="styles.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap bar">
+<a class="logo" href="index.html">TraderFlo <span>by Yaro Security</span></a>
+<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+<nav id="site-nav" class="nav" aria-label="Primary"><a href="desk.html">Desk</a><a href="index.html">Markets</a><a href="calculators.html" aria-current="page">Calculators</a><a href="backtest.html">Backtest</a><a href="journal.html">Journal</a><a href="alerts.html">Alerts</a><a href="pricing.html">Pricing</a></nav>
+<span class="plan-pill" data-plan-pill>Free</span>
+</div></header>
+<p class="wrap disclaimer"><strong>Simulated.</strong> TraderFlo is educational paper tooling. It is not financial advice, a broker, or a way to send live orders.</p>
+<main id="main" class="wrap">
+<h1>Calculators</h1>
+<section class="block card">
+<h2>Position size and risk/reward</h2>
+<form id="pos-form" class="form-grid">
+<label class="field">Side <select id="pos-side"><option value="long">Long</option><option value="short">Short</option></select></label>
+<label class="field">Account <input id="pos-equity" type="number" value="10000" min="0" step="any"></label>
+<label class="field">Risk % <input id="pos-risk" type="number" value="1" min="0" step="any"></label>
+<label class="field">Entry <input id="pos-entry" type="number" value="100" min="0" step="any"></label>
+<label class="field">Stop <input id="pos-stop" type="number" value="95" min="0" step="any"></label>
+<label class="field">Target <input id="pos-target" type="number" value="115" min="0" step="any"></label>
+</form>
+<div class="form-actions"><button class="btn" type="submit" form="pos-form">Calculate</button></div>
+<p id="pos-error" class="alert" hidden></p>
+<dl class="stats">
+<div class="stat"><span>Risk per unit</span><b id="pos-risk-unit">—</b></div>
+<div class="stat"><span>Dollar risk</span><b id="pos-dollar-risk">—</b></div>
+<div class="stat"><span>Units</span><b id="pos-units">—</b></div>
+<div class="stat"><span>Notional</span><b id="pos-notional">—</b></div>
+<div class="stat"><span>Account %</span><b id="pos-account-pct">—</b></div>
+</dl>
+<div id="pos-rr-block" hidden>
+<dl class="stats">
+<div class="stat"><span>Reward per unit</span><b id="pos-reward-unit">—</b></div>
+<div class="stat"><span>R multiple</span><b id="pos-multiple">—</b></div>
+<div class="stat"><span>Target P&amp;L</span><b id="pos-target-pnl">—</b></div>
+<div class="stat"><span>Breakeven win rate</span><b id="pos-breakeven-win">—</b></div>
+</dl></div>
+</section>
+<section class="block card">
+<h2>Profit and loss</h2>
+<form id="pnl-form" class="form-grid">
+<label class="field">Side <select id="pnl-side"><option value="long">Long</option><option value="short">Short</option></select></label>
+<label class="field">Entry <input id="pnl-entry" type="number" value="10" step="any"></label>
+<label class="field">Exit <input id="pnl-exit" type="number" value="12" step="any"></label>
+<label class="field">Quantity <input id="pnl-qty" type="number" value="5" step="any"></label>
+<label class="field">Fees <input id="pnl-fees" type="number" value="1" step="any"></label>
+</form>
+<div class="form-actions"><button class="btn" type="submit" form="pnl-form">Calculate</button></div>
+<p id="pnl-error" class="alert" hidden></p>
+<div id="pnl-result" hidden class="stats">
+<div class="stat"><span>Gross</span><b id="pnl-gross">—</b></div>
+<div class="stat"><span>Net</span><b id="pnl-net">—</b></div>
+<div class="stat"><span>Return</span><b id="pnl-return">—</b></div>
+<div class="stat"><span>Notional</span><b id="pnl-notional">—</b></div>
+</div>
+</section>
+<section class="block card">
+<h2>Compounding</h2>
+<p class="fine">This projects the rate you type. It is not a market forecast.</p>
+<form id="cmp-form" class="form-grid">
+<label class="field">Start <input id="cmp-start" type="number" value="1000" step="any"></label>
+<label class="field">Rate % per period <input id="cmp-rate" type="number" value="10" step="any"></label>
+<label class="field">Periods <input id="cmp-periods" type="number" value="2" min="1" max="240"></label>
+<label class="field">Added each period <input id="cmp-add" type="number" value="0" step="any"></label>
+</form>
+<div class="form-actions"><button class="btn" type="submit" form="cmp-form">Project</button></div>
+<p id="cmp-error" class="alert" hidden></p>
+<div id="cmp-result" hidden>
+<div class="stats">
+<div class="stat"><span>Ending</span><b id="cmp-final">—</b></div>
+<div class="stat"><span>Contributed</span><b id="cmp-contributed">—</b></div>
+<div class="stat"><span>Growth</span><b id="cmp-growth">—</b></div>
+</div>
+<div class="table-wrap"><table class="cards"><thead><tr><th>Period</th><th>Balance</th></tr></thead><tbody id="cmp-body"></tbody></table></div>
+</div>
+</section>
+</main>
+<footer class="site-footer"><div class="wrap">
+<p>TraderFlo by Yaro Security. Paper trading and calculators are simulated. Not financial advice.</p>
+<nav aria-label="Footer">
+<a href="desk.html">Desk</a><a href="pricing.html">Pricing</a><a href="checklist.html">Risk checklist</a>
+<a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="../">Yaro Security</a>
+<a href="mailto:pnsgloballlc@gmail.com">pnsgloballlc@gmail.com</a>
+</nav></div></footer>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script src="calculators.js"></script>
+<script src="../utm.js"></script>
+</body></html>
