@@ -2,295 +2,76 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://formsubmit.co; form-action 'self' https://formsubmit.co https://buy.stripe.com; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://formsubmit.co; form-action 'self' https://formsubmit.co https://buy.stripe.com; frame-src 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<title>YaRo Security — Autonomous Security & Compliance Services</title>
-<meta name="description" content="AI-powered compliance gap analysis in 48 hours, managed compliance, agent governance, and autonomous operations services.">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="YaRo Security">
-<meta property="og:title" content="YaRo Security — Security &amp; Compliance for Small Teams">
-<meta property="og:description" content="Free CMMC / NIST 800-171 self-check, self-serve compliance toolkits, and AI-delivered gap analysis for small businesses.">
-<meta property="og:url" content="https://yarosim.github.io/yarosecurity/">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="YaRo Security — Security &amp; Compliance for Small Teams">
-<meta name="twitter:description" content="Free CMMC / NIST 800-171 self-check, self-serve compliance toolkits, and AI-delivered gap analysis for small businesses.">
+<title>YaRo Security: Small Business Security Reports, WISP and Compliance Readiness</title>
+<meta name="description" content="Automated security reports for small businesses: email and domain security check, security self-assessment, FTC Safeguards WISP builder, compliance readiness snapshot and security questionnaire drafts. No access to your systems.">
+<link rel="canonical" href="https://yarosim.github.io/yarosecurity/">
+<meta property="og:type" content="website"><meta property="og:title" content="YaRo Security: Small Business Security Reports, WISP and Compliance Readiness"><meta property="og:description" content="Automated security reports for small businesses: email and domain security check, security self-assessment, FTC Safeguards WISP builder, compliance readiness snapshot and security questionnaire drafts. No access to your systems."><meta property="og:url" content="https://yarosim.github.io/yarosecurity/">
 <style>
-  :root { --bg:#0b1220; --card:#121b2e; --line:#223052; --accent:#38bdf8; --accent2:#34d399; --warn:#fbbf24; --text:#e6edf7; --muted:#9fb0c7; }
-  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',system-ui,sans-serif; }
-  body { background:var(--bg); color:var(--text); line-height:1.6; }
-  .wrap { max-width:1080px; margin:0 auto; padding:32px 24px; }
-  nav { display:flex; align-items:center; justify-content:space-between; padding:16px 0; }
-  .brand { color:var(--accent); font-weight:700; letter-spacing:2px; text-transform:uppercase; }
-  nav a { color:var(--muted); text-decoration:none; margin-left:20px; font-size:14px; }
-  nav a:hover { color:var(--text); }
-  header { text-align:center; padding:56px 24px 32px; }
-  h1 { font-size:40px; line-height:1.15; margin:12px 0; }
-  h1 span { color:var(--accent2); }
-  .sub { color:var(--muted); font-size:18px; max-width:680px; margin:0 auto; }
-  .pill { display:inline-block; background:#0e2438; border:1px solid var(--line); color:var(--accent); border-radius:999px; padding:6px 16px; font-size:13px; margin:20px 0 0; }
-  section { padding:40px 0; }
-  h2 { font-size:26px; margin-bottom:8px; }
-  .lead { color:var(--muted); margin-bottom:24px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:24px; display:flex; flex-direction:column; }
-  .tag { font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--accent); font-weight:700; margin-bottom:8px; }
-  .card h3 { font-size:19px; margin-bottom:8px; }
-  .price { font-size:24px; font-weight:800; color:var(--accent2); margin:6px 0 10px; }
-  .price small { color:var(--muted); font-weight:400; font-size:13px; }
-  .card p { color:var(--muted); font-size:14px; flex:1; }
-  .card .cta { margin-top:16px; text-align:center; background:var(--accent); color:#04121f; font-weight:700; padding:11px 20px; border-radius:9px; text-decoration:none; font-size:15px; }
-  .card .cta.green { background:var(--accent2); }
-  .card .cta.ghost { background:transparent; border:1px solid var(--accent); color:var(--accent); }
-  .steps { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; }
-  .why { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; }
-  .why .card b { color:var(--accent); }
-  .banner { background:linear-gradient(90deg,#0e2438,#123056); border:1px solid var(--line); border-radius:14px; padding:28px; text-align:center; }
-  .banner .cta { display:inline-block; margin-top:14px; background:var(--accent2); color:#04121f; font-weight:700; padding:13px 30px; border-radius:10px; text-decoration:none; }
-
-  .heroctas { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:22px; }
-  .btn { display:inline-block; background:var(--accent2); color:#04121f; font-weight:700; padding:12px 24px; border-radius:10px; text-decoration:none; }
-  .btn.ghost { background:transparent; border:1px solid var(--accent); color:var(--accent); }
-  .card .next { margin-top:12px; font-size:13px; color:var(--muted); }
-  .card .next a { color:var(--accent); }
-  .ladder { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:16px; }
-  .step-no { font-size:12px; color:var(--accent2); font-weight:700; letter-spacing:1px; text-transform:uppercase; margin-bottom:6px; }
-  .paths { margin-top:20px; display:grid; gap:10px; }
-  .paths div { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 18px; font-size:14px; color:var(--muted); }
-  .paths b { color:var(--text); }
-  .paths a { color:var(--accent); }
-  .freebox { background:linear-gradient(90deg,#0e2438,#123056); border:2px solid var(--accent); border-radius:14px; padding:26px; max-width:720px; margin:0 auto; }
-  .freebox h2 { margin-bottom:6px; }
-  .freebox p { color:var(--muted); font-size:15px; margin-bottom:12px; }
-  .freebox form { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
-  .freebox label { color:var(--text); font-size:14px; }
-  .freebox input[type=email] { padding:11px 12px; border-radius:8px; border:1px solid var(--line); background:#0b1220; color:var(--text); min-width:240px; font-size:15px; }
-  .freebox button { background:var(--accent2); color:#04121f; font-weight:700; border:0; border-radius:9px; padding:12px 22px; font-size:15px; cursor:pointer; }
-  .freebox .fine { font-size:12.5px; margin:12px 0 0; }
-  details { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin-bottom:10px; }
-  summary { cursor:pointer; font-weight:600; }
-  details p { color:var(--muted); font-size:14px; margin-top:8px; }
-  details a, .legal a { color:var(--accent); }
-  .legal { color:var(--muted); font-size:13px; max-width:820px; margin:0 auto; text-align:center; }
-  footer { text-align:center; color:var(--muted); font-size:13px; padding:32px 24px; border-top:1px solid #1c2a47; margin-top:40px; }
-  footer a { color:var(--muted); }
+:root{--bg:#0b1220;--card:#121b2e;--line:#223052;--accent:#38bdf8;--accent2:#34d399;--text:#e6edf7;--muted:#9fb0c7}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+body{background:var(--bg);color:var(--text);line-height:1.6}
+a{color:var(--accent)}
+.wrap{max-width:1080px;margin:0 auto;padding:24px}
+nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:16px 24px;max-width:1080px;margin:0 auto}
+.brand{color:var(--accent);font-weight:700;letter-spacing:2px;text-transform:uppercase;text-decoration:none}
+nav div a{color:var(--muted);text-decoration:none;margin-left:18px;font-size:14px}
+header{text-align:center;padding:48px 24px 24px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:12px 0} h1 span{color:var(--accent2)}
+h2{font-size:26px;margin-bottom:8px} .lead,.sub{color:var(--muted)} .sub{font-size:18px;max-width:700px;margin:0 auto}
+section{padding:32px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column}
+.card h3{font-size:19px;margin-bottom:6px} .price{font-size:24px;font-weight:800;color:var(--accent2);margin:4px 0 8px} .price small{color:var(--muted);font-weight:400;font-size:13px}
+.card p,.card li{color:var(--muted);font-size:14px} .card ul{margin:8px 0 8px 18px;flex:1} .note{font-size:12px;color:#c7d2e3;border-left:3px solid var(--accent);padding-left:8px;margin:6px 0}
+.cta{display:inline-block;margin-top:12px;text-align:center;background:var(--accent);color:#04121f;font-weight:700;padding:11px 20px;border-radius:9px;text-decoration:none}
+.cta.green{background:var(--accent2)} .pill{display:inline-block;background:#0e2438;border:1px solid var(--line);color:var(--accent);border-radius:999px;padding:6px 16px;font-size:13px;margin-top:18px}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:8px 0} summary{cursor:pointer;font-weight:600} details p{color:var(--muted);margin-top:8px}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px 0} legend{padding:0 6px;color:var(--accent);font-weight:700}
+label{display:block;margin:10px 0 4px} input[type=text],input[type=email],select,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #3a4a6b;background:#0f1729;color:var(--text);font-size:16px}
+.q{margin:12px 0;padding-bottom:10px;border-bottom:1px solid #1c2a47} .q .opts label{display:inline-block;margin:4px 14px 0 0;font-weight:400}
+button{padding:12px 22px;border:0;border-radius:9px;background:var(--accent2);color:#04121f;font-weight:700;font-size:16px;cursor:pointer}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:32px 24px;border-top:1px solid #1c2a47;margin-top:32px}
 </style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "name": "YaRo Security", "url": "https://yarosim.github.io/yarosecurity/", "email": "pnsgloballlc@gmail.com"}, {"@type": "OfferCatalog", "name": "YaRo Security reports", "itemListElement": [{"@type": "Offer", "name": "Email & Domain Security Check", "price": "79", "priceCurrency": "USD", "url": "https://yarosim.github.io/yarosecurity/order/?product=p1"}, {"@type": "Offer", "name": "Security Self-Assessment Report", "price": "149", "priceCurrency": "USD", "url": "https://yarosim.github.io/yarosecurity/order/?product=p2"}, {"@type": "Offer", "name": "WISP Builder: FTC Safeguards Rule", "price": "199", "priceCurrency": "USD", "url": "https://yarosim.github.io/yarosecurity/order/?product=p3"}, {"@type": "Offer", "name": "Security Questionnaire Draft Pack", "price": "290", "priceCurrency": "USD", "url": "https://yarosim.github.io/yarosecurity/order/?product=p5"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do you access or test my systems?", "acceptedAnswer": {"@type": "Answer", "text": "No. Every report is built from your questionnaire answers or, for the Email & Domain Check, from public DNS records and one normal visit to your homepage, only for a domain you own and authorize. We never scan ports, try passwords or log in to anything."}}, {"@type": "Question", "name": "Who writes the reports?", "acceptedAnswer": {"@type": "Answer", "text": "Our automated system generates each report from a fixed, reviewed template and rule set, then runs quality checks before delivery. We say so up front because you should know how your report is made."}}, {"@type": "Question", "name": "How fast will I get it?", "acceptedAnswer": {"@type": "Answer", "text": "Usually within 1 business day after payment and a completed order form. Questionnaire drafts depend on the number of questions."}}, {"@type": "Question", "name": "Is this an audit or certification?", "acceptedAnswer": {"@type": "Answer", "text": "No. These are readiness and guidance reports. A SOC 2 report can only come from a licensed CPA firm, and CMMC certification from an authorized assessor (C3PAO). Our reports help you prepare."}}, {"@type": "Question", "name": "What happens to my answers?", "acceptedAnswer": {"@type": "Answer", "text": "We use them only to produce your report and reply to you. We don't sell them. Don't include passwords or secrets. Email pnsgloballlc@gmail.com to have your data deleted."}}, {"@type": "Question", "name": "Can I get a refund?", "acceptedAnswer": {"@type": "Answer", "text": "If we can't produce your report from the information provided, we refund you in full."}}]}]}</script>
 </head>
 <body>
-<nav class="wrap">
-  <div class="brand">YaRo Security</div>
-  <div>
-    <a href="#free">Free Check</a>
-    <a href="#packages">Packages</a>
-    <a href="#services">Services</a>
-    <a href="cmmc/">CMMC Guide</a>
-    <a href="#faq">FAQ</a>
-    <a href="#contact">Contact</a>
-  </div>
-</nav>
-
-<header>
-  <div class="brand" style="font-size:13px">Autonomous Security Operations</div>
-  <h1>Enterprise-grade security and compliance, <span>delivered by AI agents</span> — at small-business prices.</h1>
-  <p class="sub">We run a team of autonomous agents that audit, monitor, remediate, and report — cutting the cost of services that traditionally run $10,000+ down to hundreds.</p>
-  <div class="pill">⚡ First deliverable in 48 hours · Flat pricing · No scope creep</div>
-  <div class="heroctas"><a class="btn" href="#free">Get the free CMMC self-check</a><a class="btn ghost" href="#packages">See packages and prices</a></div>
-</header>
-
-<section id="free" class="wrap" style="padding-top:8px;padding-bottom:8px">
-  <div class="freebox">
-    <h2>Free: CMMC / NIST 800-171 self-check sample</h2>
-    <p>The first section of our NIST SP 800-171 Rev 2 self-assessment checklist (Access Control, 22 requirements), free. Enter your email and the download page opens when you submit.</p>
-    <form action="https://formsubmit.co/pnsgloballlc@gmail.com" method="POST">
-      <input type="hidden" name="_subject" value="[SIGNUP] yarosecurity">
-      <input type="hidden" name="_next" value="https://yarosim.github.io/yarosecurity/free/">
-      <input type="hidden" name="_template" value="table">
-      <input type="hidden" name="source" value="yarosecurity">
-      <input type="hidden" name="utm" value="" data-utm>
-      <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
-      <label>Email <input type="email" name="email" required autocomplete="email"></label>
-      <button type="submit">Send me the free sample</button>
-    </form>
-    <p class="fine">We use your email only to send this and occasional updates about this product. Unsubscribe any time by replying "stop". <a href="cmmc/" style="color:var(--accent)">New to CMMC? Read where it stands today.</a></p>
-  </div>
-</section>
-
-<div class="wrap" id="packages">
-  <section style="padding:24px 0 8px">
-    <h2>Pick your starting point</h2>
-    <p class="lead">Start free, do it yourself, or have our agents do it. Every step below uses the offers and prices already on this page.</p>
-    <div class="ladder">
-      <div class="card"><div class="step-no">Step 1 · Free</div><h3>Self-check sample</h3><div class="price">$0</div><p>First section of the NIST 800-171 checklist. See how a requirement, its evidence and its common gaps are laid out.</p><a class="cta ghost" href="#free">Get the free sample</a></div>
-      <div class="card"><div class="step-no">Step 2 · Do it yourself</div><h3>Toolkits</h3><div class="price">$49 · $79 · $99 <small>one-time</small></div><p>CMMC / NIST 800-171 checklist, HIPAA policy pack, or AI agent governance kit. Instant digital download.</p><a class="cta" href="#products">Compare the toolkits</a></div>
-      <div class="card"><div class="step-no">Step 3 · Done for you</div><h3>AI Compliance Gap Analysis</h3><div class="price">$299 <small>one-time · 48-hour delivery</small></div><p>Risk score, every gap mapped to your framework, and a prioritized plan in plain English.</p><a class="cta green" href="https://buy.stripe.com/eVqeVdd6A40Y2Nk0UY2Ji16">Get My Gap Analysis</a></div>
-      <div class="card"><div class="step-no">Step 4 · Ongoing</div><h3>Managed Compliance</h3><div class="price">$997 <small>/month · cancel anytime</small></div><p>Continuous gap monitoring and monthly remediation reviews so your posture stays current.</p><a class="cta ghost" href="https://buy.stripe.com/7sYdR9eaEapmew20UY2Ji26">Start Managed Compliance</a></div>
-    </div>
-    <div class="paths">
-      <div><b>Defense subcontractor handling FCI or CUI?</b> Free sample, then the <a href="#products">CMMC 2.0 Readiness Toolkit ($49)</a>, then the <a href="https://buy.stripe.com/eVqeVdd6A40Y2Nk0UY2Ji16">Gap Analysis ($299)</a>. Not sure where the rules stand? <a href="cmmc/">Read the CMMC status guide.</a></div>
-      <div><b>Small healthcare practice?</b> <a href="#products">HIPAA Compliance Policy Pack ($79)</a>, then the <a href="https://buy.stripe.com/eVqeVdd6A40Y2Nk0UY2Ji16">Gap Analysis ($299)</a> to see what's still open.</div>
-      <div><b>Running AI agents or automations?</b> <a href="#products">AI Agent Governance Starter Kit ($99)</a>, then the <a href="mailto:pnsgloballlc@gmail.com?subject=Agent%20Privilege%20Audit%20Inquiry">Agent Privilege Audit ($750)</a> if you want us to map every agent's access.</div>
-    </div>
-  </section>
+<nav><a class="brand" href="./">YaRo Security</a><div><a href="#reports">Reports</a><a href="#free">Free Check</a><a href="cmmc/">CMMC Guide</a><a href="#how">How it works</a><a href="#faq">FAQ</a><a href="order/">Order</a></div></nav>
+<header><div class="brand" style="font-size:13px">Security reports for small businesses</div>
+<h1>Know your security gaps and what to fix first, <span>without giving anyone access to your systems.</span></h1>
+<p class="sub">Fixed-price reports built from your answers or public information you authorize. Plain English, prioritized fixes, mapped to the frameworks your customers and insurers ask about.</p>
+<div class="pill">From $79 · Usually within 1 business day · No logins, no scanning</div></header>
+<div class="wrap">
+<section id="free"><div class="card" style="border:2px solid var(--accent)">
+<h2 style="font-size:20px">Free: CMMC / NIST 800-171 self-check sample</h2>
+<p>The first section of our NIST SP 800-171 Rev 2 self-assessment checklist (Access Control, 22 requirements), free. Enter your email and the download page opens when you submit.</p>
+<form action="https://formsubmit.co/pnsgloballlc@gmail.com" method="POST"><input type="hidden" name="_subject" value="[SIGNUP] yarosecurity"><input type="hidden" name="_next" value="https://yarosim.github.io/yarosecurity/free/"><input type="hidden" name="_template" value="table"><input type="hidden" name="source" value="yarosecurity"><input type="hidden" name="utm" value="" data-utm><input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+<label for="free-email">Email</label><input id="free-email" type="email" name="email" required autocomplete="email"> <button type="submit" style="margin-top:10px">Send me the free sample</button></form>
+<p style="font-size:12.5px;margin-top:10px">We use your email only to send this and occasional updates about this product. Unsubscribe any time by replying "stop". <a href="cmmc/">New to CMMC? Read where it stands today.</a></p>
+</div></section>
+<section id="reports"><h2>Reports</h2><p class="lead">Pick the one that matches what you've been asked for. Not sure? Start with the Security Self-Assessment.</p><div class="grid"><div class="card" id="p1"><h3>Email & Domain Security Check</h3><div class="price">$79 <small>one-time</small></div><p>Find out if criminals can send email pretending to be you, and whether your website sends the basic browser security headers.</p><ul><li>SPF, DKIM and DMARC review with exact fixes</li><li>MX, MTA-STS, TLS-RPT, CAA and DNSSEC check</li><li>Website security headers (HSTS, CSP and more)</li><li>Top 3 fixes, provider guides, one free re-check in 30 days</li></ul><div class="note">Public information only, for a domain you own and authorize. No scanning or login attempts.</div><a class="cta green" href="https://buy.stripe.com/8x214n5E8gNK1Jg8nq2Jk0N">Buy now ($79)</a><a class="cta" href="order/?product=p1" style="margin-top:8px">Order form first</a></div><div class="card" id="p2"><h3>Security Self-Assessment Report</h3><div class="price">$149 <small>one-time</small></div><p>Answer 18 plain-English questions about your business and get a scored report with a 30-day plan, highest-risk gaps first.</p><ul><li>Weighted score across 18 core controls</li><li>30-day plan with effort levels</li><li>Crosswalk to CIS Controls v8, NIST CSF 2.0, HIPAA, SOC 2 and the FTC Safeguards Rule</li><li>Free updated report if you retake within 90 days</li></ul><div class="note">Built only from your answers. We never access your systems.</div><a class="cta green" href="https://buy.stripe.com/9B6fZh5E8cxu87E6fi2Jk0O">Buy now ($149)</a><a class="cta" href="order/?product=p2" style="margin-top:8px">Order form first</a></div><div class="card" id="p3"><h3>WISP Builder: FTC Safeguards Rule</h3><div class="price">$199 <small>one-time</small></div><p>Tax preparers and many accounting firms must keep a Written Information Security Program. Get a draft WISP built from your answers, with your gaps listed.</p><ul><li>Draft WISP organized by 16 CFR 314.4 requirements</li><li>Gap list to close before you adopt it</li><li>Notes where the under-5,000-consumer exemption applies</li><li>FTC 30-day breach notification section included</li></ul><div class="note">A draft for you to review and adopt; not legal advice.</div><a class="cta green" href="https://buy.stripe.com/00w7sL6Ic0OMdrYbzC2Jk0P">Buy now ($199)</a><a class="cta" href="order/?product=p3" style="margin-top:8px">Order form first</a></div><div class="card" id="p5"><h3>Security Questionnaire Draft Pack</h3><div class="price">$290 <small>up to 100 questions</small></div><p>A customer sent you a security questionnaire? Paste the questions and your facts. Get draft answers plus a one-page security overview you can reuse.</p><ul><li>Every answer drafted only from facts you gave</li><li>Clear status: supported, partial or needs your input</li><li>Reusable one-page security overview</li><li>One free redraft after your corrections</li></ul><div class="note">Drafts for you to verify. We never claim certifications or tests you don't have.</div><a class="cta green" href="https://buy.stripe.com/7sYbJ18Qk40YgEa6fi2Jk0Q">Buy now ($290)</a><a class="cta" href="order/?product=p5" style="margin-top:8px">Order form first</a></div></div>
+<p class="lead" style="margin-top:12px;font-size:13px">Submit the order form first: we email you a secure Stripe payment link, and nothing is charged before that.</p></section>
+<section id="how"><h2>How it works</h2><div class="grid">
+<div class="card"><h3>1 · Order</h3><p>Fill in the short order form: your contact details, plus the questionnaire or domain for your report.</p></div>
+<div class="card"><h3>2 · Pay</h3><p>Pay securely through Stripe. Payment details never touch our site.</p></div>
+<div class="card"><h3>3 · We generate and check</h3><p>Your report is generated from reviewed templates and rules, then automatically checked for completeness before it goes out.</p></div>
+<div class="card"><h3>4 · You get your report</h3><p>A clear report by email with what to fix first. A free re-check or redraft is included as listed on each report.</p></div></div></section>
+<section><h2>Why you can trust it</h2><div class="grid">
+<div class="card"><h3>No access needed</h3><p>We never ask for passwords, admin access or permission to scan.</p></div>
+<div class="card"><h3>Public frameworks</h3><p>Questions and fixes follow CIS Controls v8, NIST CSF 2.0, CISA Cyber Essentials and the FTC Safeguards Rule (16 CFR 314).</p></div>
+<div class="card"><h3>Honest limits</h3><p>Every report states its scope and limits. We don't claim audits, certifications or results we didn't produce.</p></div></div></section>
+<section id="faq"><h2>FAQ</h2><details><summary>Do you access or test my systems?</summary><p>No. Every report is built from your questionnaire answers or, for the Email & Domain Check, from public DNS records and one normal visit to your homepage, only for a domain you own and authorize. We never scan ports, try passwords or log in to anything.</p></details><details><summary>Who writes the reports?</summary><p>Our automated system generates each report from a fixed, reviewed template and rule set, then runs quality checks before delivery. We say so up front because you should know how your report is made.</p></details><details><summary>How fast will I get it?</summary><p>Usually within 1 business day after payment and a completed order form. Questionnaire drafts depend on the number of questions.</p></details><details><summary>Is this an audit or certification?</summary><p>No. These are readiness and guidance reports. A SOC 2 report can only come from a licensed CPA firm, and CMMC certification from an authorized assessor (C3PAO). Our reports help you prepare.</p></details><details><summary>What happens to my answers?</summary><p>We use them only to produce your report and reply to you. We don't sell them. Don't include passwords or secrets. Email pnsgloballlc@gmail.com to have your data deleted.</p></details><details><summary>Can I get a refund?</summary><p>If we can't produce your report from the information provided, we refund you in full.</p></details></section>
+<section id="contact"><div class="card" style="text-align:center"><h2 style="font-size:22px">Have a question first?</h2><p>Email <a href="mailto:pnsgloballlc@gmail.com">pnsgloballlc@gmail.com</a> or <a href="order/?product=question">send it through the order form</a>.</p></div></section>
+<section id="updates" aria-label="Email updates"><div class="card"><h2 style="font-size:20px">Small-business security tips by email</h2><p>Occasional, practical tips and new reports. Unsubscribe any time by replying "stop".</p>
+<form action="https://formsubmit.co/pnsgloballlc@gmail.com" method="POST"><input type="hidden" name="_subject" value="[SIGNUP] yarosecurity"><input type="hidden" name="_next" value="https://yarosim.github.io/yarosecurity/?signup=thanks"><input type="hidden" name="_template" value="table"><input type="hidden" name="source" value="yarosecurity"><input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+<label for="su-email">Email</label><input id="su-email" type="email" name="email" required autocomplete="email"> <button type="submit" style="margin-top:10px">Subscribe</button></form></div></section>
+<section id="feedback" aria-label="Feedback"><form class="ux-feedback" action="https://formsubmit.co/pnsgloballlc@gmail.com" method="POST"><input type="hidden" name="_subject" value="[FEEDBACK] yarosecurity"><input type="hidden" name="_captcha" value="false"><input type="hidden" name="_template" value="table"><input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off"><input type="hidden" name="_next" value="https://yarosim.github.io/yarosecurity/?feedback=thanks">
+<label for="ux-fb-msg"><strong>Feedback?</strong> Tell us what would make this more useful.</label><textarea id="ux-fb-msg" name="message" required rows="3"></textarea><label for="ux-fb-email">Email (optional)</label><input id="ux-fb-email" type="email" name="email"> <button type="submit" style="margin-top:10px">Send feedback</button></form></section>
 </div>
-
-<div class="wrap" id="services">
-  <section id="products" style="padding:8px 0">
-    <h2>Instant Digital Products</h2>
-    <p class="lead">Self-serve, instant download — buy, get your link, done.</p>
-    <div class="grid">
-
-      <div class="card">
-        <div class="tag">Digital · Instant Download</div>
-        <h3>CMMC 2.0 Readiness Toolkit</h3>
-        <div class="price">$49 <small>one-time · all 110 controls</small></div>
-        <p>NIST 800-171 Rev 2 self-assessment checklist (110 controls), gap-tracker CSV, and an SPRS scoring guide. Know your readiness before the next DoD RFP.</p>
-        <a class="cta" href="https://vb3mfp-qd.myshopify.com/products/yarosecurity-cmmc-2-readiness-toolkit">Buy Now</a>
-        <div class="next">Rather have it done for you? <a href="https://buy.stripe.com/eVqeVdd6A40Y2Nk0UY2Ji16">AI Gap Analysis, $299</a></div>
-      </div>
-
-      <div class="card">
-        <div class="tag">Digital · Instant Download</div>
-        <h3>HIPAA Compliance Policy Pack</h3>
-        <div class="price">$79 <small>one-time · 18 templates</small></div>
-        <p>18 ready-to-customize HIPAA policy templates, a 7-step risk-assessment worksheet, and a ~60-item annual audit checklist for small practices.</p>
-        <a class="cta" href="https://vb3mfp-qd.myshopify.com/products/yarosecurity-hipaa-compliance-policy-pack">Buy Now</a>
-        <div class="next">Want to see what's still open? <a href="https://buy.stripe.com/eVqeVdd6A40Y2Nk0UY2Ji16">AI Gap Analysis, $299</a></div>
-      </div>
-
-      <div class="card">
-        <div class="tag">Digital · Instant Download</div>
-        <h3>AI Agent Governance Starter Kit</h3>
-        <div class="price">$99 <small>one-time · full kit</small></div>
-        <p>Permission-matrix templates, a 50-point agent audit checklist, an incident runbook, and monitoring scorecards for teams running AI automation.</p>
-        <a class="cta" href="https://vb3mfp-qd.myshopify.com/products/yarosecurity-ai-agent-governance-starter-kit">Buy Now</a>
-        <div class="next">Want us to map your agents? <a href="mailto:pnsgloballlc@gmail.com?subject=Agent%20Privilege%20Audit%20Inquiry">Agent Privilege Audit, $750</a></div>
-      </div>
-
-    </div>
-  </section>
-
-  <section>
-    <h2>Services</h2>
-    <p class="lead">Every offer below is real, operational, and delivered by our agent stack — not outsourced, not hand-waved.</p>
-    <div class="grid">
-
-      <div class="card">
-        <div class="tag">Compliance · Instant Start</div>
-        <h3>AI Compliance Gap Analysis</h3>
-        <div class="price">$299 <small>one-time · 48-hour delivery</small></div>
-        <p>CMMC, NIST 800-171, SOC 2, HIPAA, GDPR. Full risk score, every gap mapped to your framework, prioritized remediation plan — in plain English.</p>
-        <a class="cta" href="https://buy.stripe.com/eVqeVdd6A40Y2Nk0UY2Ji16">Get My Gap Analysis</a>
-      </div>
-
-      <div class="card">
-        <div class="tag">Compliance · Recurring</div>
-        <h3>Managed Compliance</h3>
-        <div class="price">$997 <small>/month · cancel anytime</small></div>
-        <p>Continuous gap monitoring, monthly remediation reviews, audit and RFP readiness support. Your compliance posture stays current while you run the business.</p>
-        <a class="cta green" href="https://buy.stripe.com/7sYdR9eaEapmew20UY2Ji26">Start Managed Compliance</a>
-      </div>
-
-      <div class="card">
-        <div class="tag">AI Governance · Fixed Fee</div>
-        <h3>Agent Privilege Audit</h3>
-        <div class="price">$750 <small>fixed fee · credited toward upgrades</small></div>
-        <p>Your AI agents and automations have more access than you think. We map every agent's reach, permissions, and blast radius — then hand you a privilege reduction plan.</p>
-        <a class="cta ghost" href="mailto:pnsgloballlc@gmail.com?subject=Agent%20Privilege%20Audit%20Inquiry">Request Audit</a>
-      </div>
-
-      <div class="card">
-        <div class="tag">AI Governance · Project</div>
-        <h3>Secure Agent Governance Sprint</h3>
-        <div class="price">$4,500+ <small>scoped per environment</small></div>
-        <p>A focused sprint to put guardrails, permission matrices, and audit trails around your AI agent fleet. For teams running serious automation.</p>
-        <a class="cta ghost" href="mailto:pnsgloballlc@gmail.com?subject=Governance%20Sprint%20Inquiry">Request Quote</a>
-      </div>
-
-      <div class="card">
-        <div class="tag">SaaS · Launching</div>
-        <h3>TraderFlo — AI Trading Bots</h3>
-        <div class="price">Subscription <small>crypto · forex · stocks</small></div>
-        <p>AI-powered trading bots with backtesting, custom strategy builder, and real-time alerts on Telegram, Discord, and Slack. Connect Binance, Alpaca, Coinbase — your keys stay encrypted.</p>
-        <a class="cta ghost" href="mailto:pnsgloballlc@gmail.com?subject=TraderFlo%20Early%20Access">Request Early Access</a>
-      </div>
-
-      <div class="card">
-        <div class="tag">Growth Ops · Retainer</div>
-        <h3>Autonomous Campaign Engine</h3>
-        <div class="price">$3,000–10,000 <small>/month · per client</small></div>
-        <p>We stand up an always-on outbound and content engine — lead research, drafting, follow-up, and analytics — run by our agents under your brand.</p>
-        <a class="cta ghost" href="mailto:pnsgloballlc@gmail.com?subject=Campaign%20Engine%20Inquiry">Request Quote</a>
-      </div>
-
-      <div class="card">
-        <div class="tag">Operations · Retainer</div>
-        <h3>Customer Ops Automation</h3>
-        <div class="price">$4,000–8,000 <small>target MRR impact</small></div>
-        <p>Automated onboarding, support triage, billing follow-up, and renewal pipelines. Your customer operations run 24/7 without headcount.</p>
-        <a class="cta ghost" href="mailto:pnsgloballlc@gmail.com?subject=Customer%20Ops%20Inquiry">Request Quote</a>
-      </div>
-
-    </div>
-  </section>
-
-  <section id="how">
-    <h2>How it works</h2>
-    <p class="lead">Traditional firms bill hours. We bill outcomes, powered by an agent stack that never sleeps.</p>
-    <div class="steps">
-      <div class="card"><h3>1 · Choose your service</h3><p>Instant-start offers have direct checkout. Project services get a scoped quote within 24 hours.</p></div>
-      <div class="card"><h3>2 · Short intake</h3><p>A focused questionnaire about your systems, policies, and goals. No multi-week discovery phase.</p></div>
-      <div class="card"><h3>3 · Agents execute</h3><p>Our agent fleet runs the analysis, builds the deliverables, and QA-checks the output.</p></div>
-      <div class="card"><h3>4 · Delivery in 48h</h3><p>Plain-English report and prioritized plan. Recurring services start their cycle immediately after.</p></div>
-    </div>
-  </section>
-
-  <section>
-    <h2>Why autonomous</h2>
-    <div class="why">
-      <div class="card"><b>Speed</b><p>Agents work in parallel around the clock. What takes an audit firm six weeks, we deliver in two days.</p></div>
-      <div class="card"><b>Price</b><p>No partner overhead, no billable hours, no scope creep. One flat fee, defined scope, defined timeline.</p></div>
-      <div class="card"><b>Consistency</b><p>Every engagement runs the same QA-checked playbook. Nothing depends on one analyst's memory.</p></div>
-      <div class="card"><b>Honest scope</b><p>If your problem doesn't fit our services, we tell you up front. We'd rather lose a sale than deliver the wrong thing.</p></div>
-    </div>
-  </section>
-
-  <section id="faq">
-    <h2>Questions, answered straight</h2>
-    <p class="lead">Short answers. If yours isn't here, email us.</p>
-    <details><summary>Is this a CMMC certification or a government assessment?</summary><p>No. The toolkits and the gap analysis are self-assessment and planning aids. They are not a CMMC certification, a government assessment, legal advice, or a guarantee of any assessment result. You remain responsible for your own assessment and affirmation.</p></details>
-    <details><summary>Do I still need to care about CMMC right now?</summary><p>The Department of War (DoW) suspended CMMC Phase 2 on July 13, 2026, but Level 1 and Level 2 self-assessments and the DFARS 252.204-7012 requirements remain in effect. Details and sources: <a href="cmmc/">our CMMC status guide</a>.</p></details>
-    <details><summary>How do I get the digital products?</summary><p>Checkout runs on Shopify. Your files are emailed to you right after checkout, and nothing ships. The exact files are listed on each product page.</p></details>
-    <details><summary>Who delivers the gap analysis, and how fast?</summary><p>It is produced by our AI agents (see the intro above) and is delivered within 48 hours of completing intake, as stated on the offer.</p></details>
-    <details><summary>How is my payment handled?</summary><p>Payments happen on Shopify's or Stripe's hosted checkout pages. We never see or store your card details on this site.</p></details>
-    <details><summary>How do I get a quote for a project service?</summary><p>Use the quote button on the Agent Privilege Audit, Governance Sprint or other scoped services, or <a href="mailto:pnsgloballlc@gmail.com?subject=Scoped%20quote%20request&amp;body=Hi%20YaRo%20Security%2C%0A%0AI'd%20like%20a%20scoped%20quote.%20Details%3A%0A1)%20Company%20and%20what%20you%20do%3A%0A2)%20Service%20you're%20interested%20in%3A%0A3)%20Number%20of%20people%20%2F%20systems%20involved%3A%0A4)%20Frameworks%20or%20contracts%20involved%20(CMMC%2C%20HIPAA%2C%20SOC%202%2C%20other)%3A%0A5)%20Target%20timeline%3A%0A%0AThanks">email us a short intake</a> with your company, the service, team size, frameworks and timeline. Scoped quotes come back within 24 hours.</p></details>
-  </section>
-
-  <section>
-    <p class="legal">Deliverables are produced by AI agents. Everything on this site is general information and planning support, not legal advice, a certification, or a guarantee of compliance or assessment results. Product files are licensed for use by the buyer's own business.</p>
-  </section>
-
-  <section id="contact">
-    <div class="banner">
-      <h2 style="font-size:24px">Start with the $299 gap analysis. Know exactly where you stand in 48 hours.</h2>
-      <a class="cta" href="https://buy.stripe.com/eVqeVdd6A40Y2Nk0UY2Ji16">Get My Gap Analysis</a>
-      <div style="margin-top:14px;font-size:13px;color:var(--muted)">Questions first? <a href="mailto:pnsgloballlc@gmail.com" style="color:var(--accent)">pnsgloballlc@gmail.com</a> · Telegram: <a href="https://t.me/crypomanager1" style="color:var(--accent)">@crypomanager1</a></div>
-    </div>
-  </section>
-</div>
-
-<footer>
-  YaRo Security · Autonomous security & revenue operations · Services delivered within stated timelines of intake completion.<br>
-  <a href="cmmc/">CMMC status guide</a> · <a href="mailto:pnsgloballlc@gmail.com">Contact</a>
-</footer>
+<footer>YaRo Security · Automated security reports for small businesses · <a href="mailto:pnsgloballlc@gmail.com">pnsgloballlc@gmail.com</a><br>Reports are generated by our automated system from your answers or from public information you authorize. They are guidance, not audits, certifications or legal advice.</footer>
 <script src="utm.js"></script>
-
-<!-- ux-forms v1 -->
-<section id="feedback" aria-label="Signup and feedback" style="max-width:960px;margin:32px auto;padding:20px;border-top:1px solid #8884;font:16px/1.5 system-ui,sans-serif">
-<form class="ux-feedback" action="https://formsubmit.co/pnsgloballlc@gmail.com" method="POST" aria-label="Feedback" style="margin-top:16px">
-<input type="hidden" name="_subject" value="[FEEDBACK] yarosecurity"><input type="hidden" name="_captcha" value="false"><input type="hidden" name="_template" value="table"><input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off"><input type="hidden" name="_next" value="https://yarosim.github.io/yarosecurity/?feedback=thanks">
-<label for="ux-fb-msg"><strong>Feedback?</strong> Tell us what would make this more useful.</label><br><textarea id="ux-fb-msg" name="message" required rows="3" style="width:100%;max-width:560px;padding:10px;border:1px solid #555;border-radius:6px"></textarea><br><label for="ux-fb-email">Email (optional)</label> <input id="ux-fb-email" type="email" name="email" style="padding:8px;border:1px solid #555;border-radius:6px"> <button type="submit" style="padding:10px 16px;border:0;border-radius:6px;background:#1a56db;color:#fff;font-weight:700;cursor:pointer">Send feedback</button></form>
-</section>
 </body>
 </html>
