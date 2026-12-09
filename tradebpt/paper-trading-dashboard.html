@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://s3.tradingview.com https://www.tradingview.com; connect-src 'self' https://api.coingecko.com https://api.kraken.com https://api.exchange.coinbase.com https://api.dexscreener.com https://api.geckoterminal.com https://api.rugcheck.xyz https://formsubmit.co; form-action 'self' https://formsubmit.co https://buy.stripe.com; frame-src https://www.tradingview-widget.com https://www.tradingview.com https://s.tradingview.com; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Paper Trading Bot Dashboard | TraderFlo</title>
+<meta name="description" content="What the TraderFlo desk shows: scanner, sniper, rug check, and a paper executor. Stops stay simulated. No live orders.">
+<link rel="canonical" href="https://yarosim.github.io/yarosecurity/tradebpt/paper-trading-dashboard.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TraderFlo">
+<meta property="og:title" content="Paper Trading Bot Dashboard | TraderFlo">
+<meta property="og:description" content="What the TraderFlo desk shows: scanner, sniper, rug check, and a paper executor. Stops stay simulated. No live orders.">
+<meta property="og:url" content="https://yarosim.github.io/yarosecurity/tradebpt/paper-trading-dashboard.html">
+<meta property="og:image" content="https://yarosim.github.io/yarosecurity/tradebpt/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Paper Trading Bot Dashboard | TraderFlo">
+<meta name="twitter:description" content="What the TraderFlo desk shows: scanner, sniper, rug check, and a paper executor. Stops stay simulated. No live orders.">
+<meta name="twitter:image" content="https://yarosim.github.io/yarosecurity/tradebpt/assets/og.png">
+<meta name="theme-color" content="#070b12">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Is the executor a live trading bot?","acceptedAnswer":{"@type":"Answer","text":"No. The executor tile records simulated fills. The desk does not send an order to an exchange."}},
+{"@type":"Question","name":"What is on the free dashboard?","acceptedAnswer":{"@type":"Answer","text":"Scanner, new pairs, chart, RugCheck lookup, and manual paper trades. The executor starts on manual only."}},
+{"@type":"Question","name":"When do stops and take-profit run?","acceptedAnswer":{"@type":"Answer","text":"On Pro, while this browser tab is open. Closing the tab pauses them. They close a paper position, not a live one."}},
+{"@type":"Question","name":"Does the plan flag prove I paid?","acceptedAnswer":{"@type":"Answer","text":"No. After Stripe checkout the site stores ?plan=pro or ?plan=elite in this browser. That flag is client-side. This static site cannot verify a subscription."}}
+]}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap bar">
+<a class="logo" href="index.html">TraderFlo <span>by Yaro Security</span></a>
+<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+<nav id="site-nav" class="nav" aria-label="Primary"><a href="desk.html">Desk</a><a href="index.html">Markets</a><a href="calculators.html">Calculators</a><a href="backtest.html">Backtest</a><a href="journal.html">Journal</a><a href="alerts.html">Alerts</a><a href="pricing.html">Pricing</a></nav>
+<span class="plan-pill" data-plan-pill>Free</span>
+</div></header>
+<p class="wrap disclaimer"><strong>Simulated.</strong> The dashboard rehearses a workflow. It is not financial advice and it does not send live orders. Paper trading / simulation only.</p>
+<main id="main" class="wrap">
+<h1>Paper trading bot dashboard</h1>
+<p class="lead">The desk is a row of tiles: scanner, sniper, rug check, executor, stop guard, and take profit. Every fill behind those tiles is paper.</p>
+
+<h2>How a pass through the tiles works</h2>
+<ol>
+<li><strong>Scanner.</strong> Loads public pair rows. If the load fails, the tile says so instead of showing a made-up list.</li>
+<li><strong>Sniper.</strong> On the free tier the tile reads Pro, meaning a paper bot is not available. With no Pro bot armed it reads disarmed. When a bot is armed it counts paper entries. It does not send a live order.</li>
+<li><strong>Rug check.</strong> Shows one public RugCheck report for a mint, or says the row has no mint. The report is not a buy signal. Details are on the <a href="memecoin-rug-check.html">rug-check page</a>.</li>
+<li><strong>Executor.</strong> Starts on "manual only." A manual action records a simulated fill. Pro's automated paper bot is still a simulated fill.</li>
+<li><strong>Stop guard and take profit.</strong> Pro runs them while the tab is open. They adjust the paper position in this browser.</li>
+</ol>
+<p>Pro is $19 per month and allows one automated paper bot. Elite is $49 per month and allows three paper-bot configs. The <a href="pricing.html">pricing page</a> lists the rest, including the fact that the plan flag in this browser is not a server-checked subscription.</p>
+
+<h2>What this dashboard will not tell you</h2>
+<p>It will not tell you a token will go up. It will not show someone else's results, because it does not have them. A paper fill and a backtest are labeled simulated on the pages that produce them.</p>
+<p>Educational, not financial advice.</p>
+
+<div class="card" id="free">
+<h2>Use the free desk first</h2>
+<p>The free tier is enough to see the tiles and place one manual paper trade.</p>
+<a class="btn" href="desk.html">Get the free paper-trading demo / free tier</a>
+<p class="hero-secondary"><a href="pricing.html">See Pro $19/mo</a></p>
+<p class="fine">Paper trading / simulation only.</p>
+</div>
+
+<h2>Questions</h2>
+<details><summary>Is the executor a live trading bot?</summary><p>No. The executor tile records simulated fills. The desk does not send an order to an exchange.</p></details>
+<details><summary>What is on the free dashboard?</summary><p>Scanner, new pairs, chart, RugCheck lookup, and manual paper trades. The executor starts on manual only.</p></details>
+<details><summary>When do stops and take-profit run?</summary><p>On Pro, while this browser tab is open. Closing the tab pauses them. They close a paper position, not a live one.</p></details>
+<details><summary>Does the plan flag prove I paid?</summary><p>No. After Stripe checkout the site stores ?plan=pro or ?plan=elite in this browser. That flag is client-side. This static site cannot verify a subscription.</p></details>
+<p>Also: <a href="paper-trading-simulator-crypto.html">paper trading simulator</a> · <a href="memecoin-rug-check.html">rug check, on paper</a></p>
+</main>
+<footer class="site-footer"><div class="wrap">
+<p>TraderFlo by Yaro Security. Paper trading is simulated. Not financial advice.</p>
+<p>Related free tools: <a href="https://yarosim.github.io/traderflo/?utm_source=yarosecurity&amp;utm_medium=crosslink&amp;utm_campaign=traderflo">TraderFlo journal, position-size calculator, and backtester</a></p>
+</div></footer>
+<div id="sticky-cta" hidden>
+<a class="btn" href="desk.html">Get the free paper-trading demo / free tier</a>
+<p>Paper trading / simulation only.</p>
+</div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script src="../utm.js"></script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://formsubmit.co; form-action 'self' https://formsubmit.co https://buy.stripe.com; frame-src 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>NIST 800-171 Access Control Requirements Explained</title>
+<meta name="description" content="Plain-English guide to the 22 NIST SP 800-171 Rev 2 access-control requirements, and what evidence a self-assessment looks for.">
+<link rel="canonical" href="https://yarosim.github.io/yarosecurity/nist-800-171-access-control.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="YaRo Security">
+<meta property="og:title" content="NIST 800-171 Access Control Requirements Explained">
+<meta property="og:description" content="Plain-English guide to the 22 NIST SP 800-171 Rev 2 access-control requirements, and what evidence a self-assessment looks for.">
+<meta property="og:url" content="https://yarosim.github.io/yarosecurity/nist-800-171-access-control.html">
+<meta property="og:image" content="https://yarosim.github.io/yarosecurity/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="NIST 800-171 Access Control Requirements Explained">
+<meta name="twitter:description" content="Plain-English guide to the 22 NIST SP 800-171 Rev 2 access-control requirements, and what evidence a self-assessment looks for.">
+<meta name="twitter:image" content="https://yarosim.github.io/yarosecurity/assets/og.png">
+<style>
+:root{--bg:#0b1220;--card:#121b2e;--line:#223052;--accent:#38bdf8;--accent2:#34d399;--text:#e6edf7;--muted:#9fb0c7}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+body{background:var(--bg);color:var(--text);line-height:1.65}
+.wrap{max-width:820px;margin:0 auto;padding:28px 24px 120px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0 24px}
+.brand{color:var(--accent);font-weight:700;letter-spacing:2px;text-transform:uppercase;text-decoration:none}
+nav a.l{color:var(--muted);text-decoration:none;font-size:14px}
+h1{font-size:clamp(28px,5vw,36px);line-height:1.2;margin-bottom:10px}
+h2{font-size:22px;margin:32px 0 10px}
+p,li{color:var(--muted)}
+p{margin-bottom:12px}
+ul,ol{margin:0 0 12px 22px}
+li{margin-bottom:8px}
+a{color:var(--accent)}
+strong{color:var(--text)}
+.btn{display:inline-block;background:var(--accent2);color:#04121f;font-weight:700;padding:11px 18px;border-radius:9px;text-decoration:none}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin:24px 0}
+form{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+label{color:var(--text);font-size:14px}
+input[type=email]{padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:#0b1220;color:var(--text);min-width:min(100%,240px);font-size:16px}
+button{background:var(--accent2);color:#04121f;font-weight:700;border:0;border-radius:9px;padding:11px 18px;font-size:15px;cursor:pointer}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600}
+details p{margin-top:8px}
+.small{font-size:13px}
+footer{color:var(--muted);font-size:13px;border-top:1px solid #1c2a47;margin-top:36px;padding-top:18px}
+#sticky-cta[hidden]{display:none}
+#sticky-cta{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#0e2438;border-top:1px solid var(--line);padding:10px 12px 16px;text-align:center}
+#sticky-cta p{margin:6px 0 0;font-size:13px}
+body.has-sticky-cta{padding-bottom:160px}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Are these the official requirement statements?","acceptedAnswer":{"@type":"Answer","text":"Yes. The numbered lines are the access-control requirements in NIST SP 800-171 Revision 2. If NIST publishes a revision that your contract adopts, use that revision instead."}},{"@type":"Question","name":"Does NIST set the lockout count or the screen-lock timer?","acceptedAnswer":{"@type":"Answer","text":"No. Requirements 3.1.8, 3.1.10, and 3.1.11 tell you to limit failed logons, lock the session, and end the session. Your organization defines the numbers and then shows that the systems enforce them."}},{"@type":"Question","name":"What evidence is enough?","acceptedAnswer":{"@type":"Answer","text":"Something an assessor can look at: an account list, a group membership export, a firewall or wireless configuration, a session-lock setting, or a log of a privileged action. A sentence in a policy, by itself, does not show the control is operating."}},{"@type":"Question","name":"Is the free sample the same as this page?","acceptedAnswer":{"@type":"Answer","text":"The free sample is a worksheet for this same family, with a place to record evidence. This page is the requirement list and a short explanation. The NIST publication remains the source text."}}]}
+</script>
+</head>
+<body>
+<div class="wrap">
+<nav><a class="brand" href="index.html">YaRo Security</a><a class="l" href="cmmc-level-2-self-assessment.html">Level 2 checklist</a></nav>
+<h1>NIST 800-171 access control requirements, explained</h1>
+<p>Access Control is family 3.1 of NIST SP 800-171 Revision 2. It has 22 requirements. CMMC Level 2 self-assessments use this family as published. This page quotes the requirement and says, in plain language, what a small supplier is being asked to show. It is not legal advice and not an assessment.</p>
+<p>Source: <a href="https://csrc.nist.gov/pubs/sp/800/171/r2/upd1/final">NIST SP 800-171 Rev 2</a>. The free worksheet for this family is below.</p>
+
+<h2>Who may get in, and what they may do</h2>
+<ol>
+<li><strong>3.1.1</strong> Limit system access to authorized users, processes acting on behalf of authorized users, and devices (including other systems). Give each person an account. Do not share logins. Disable an account when the person leaves.</li>
+<li><strong>3.1.2</strong> Limit system access to the types of transactions and functions that authorized users are permitted to execute. A role should allow the job, not the whole system.</li>
+<li><strong>3.1.3</strong> Control the flow of CUI in accordance with approved authorizations. Know which systems CUI is allowed to move between, and block the other paths.</li>
+<li><strong>3.1.4</strong> Separate the duties of individuals to reduce the risk of malevolent activity without collusion. The person who changes a control should not be the only person who approves it.</li>
+<li><strong>3.1.5</strong> Employ the principle of least privilege, including for specific security functions and privileged accounts. Admin rights are a separate, smaller list.</li>
+<li><strong>3.1.6</strong> Use non-privileged accounts or roles when accessing nonsecurity functions. Reading mail or browsing does not need the admin account.</li>
+<li><strong>3.1.7</strong> Prevent non-privileged users from executing privileged functions and capture the execution of such functions in audit logs. Installing software and changing security settings should require elevation, and the elevation should be logged.</li>
+</ol>
+
+<h2>Sessions</h2>
+<ol start="8">
+<li><strong>3.1.8</strong> Limit unsuccessful logon attempts. The publication does not pick a number. You pick one and show that the systems enforce it.</li>
+<li><strong>3.1.9</strong> Provide privacy and security notices consistent with applicable CUI rules. A logon banner is the usual way to tell a user the system is monitored.</li>
+<li><strong>3.1.10</strong> Use session lock with pattern-hiding displays to prevent access and viewing of data after a period of inactivity. The lock screen should hide the work, not leave it readable.</li>
+<li><strong>3.1.11</strong> Terminate (automatically) a user session after a defined condition. Again, you define the condition, then show it is enforced.</li>
+</ol>
+
+<h2>Remote access, wireless, and mobile</h2>
+<ol start="12">
+<li><strong>3.1.12</strong> Monitor and control remote access sessions. Remote access should go through a path you manage and can log.</li>
+<li><strong>3.1.13</strong> Employ cryptographic mechanisms to protect the confidentiality of remote access sessions.</li>
+<li><strong>3.1.14</strong> Route remote access via managed access control points. A home router port-forward to a desktop is not a managed control point.</li>
+<li><strong>3.1.15</strong> Authorize remote execution of privileged commands and remote access to security-relevant information. Remote admin is allowed only for people you have named.</li>
+<li><strong>3.1.16</strong> Authorize wireless access prior to allowing such connections.</li>
+<li><strong>3.1.17</strong> Protect wireless access using authentication and encryption.</li>
+<li><strong>3.1.18</strong> Control connection of mobile devices.</li>
+<li><strong>3.1.19</strong> Encrypt CUI on mobile devices and mobile computing platforms.</li>
+</ol>
+
+<h2>Outside the building</h2>
+<ol start="20">
+<li><strong>3.1.20</strong> Verify and control/limit connections to and use of external systems.</li>
+<li><strong>3.1.21</strong> Limit use of portable storage devices on external systems.</li>
+<li><strong>3.1.22</strong> Control CUI posted or processed on publicly accessible systems. A public website is the wrong place for CUI.</li>
+</ol>
+<p>A gap is any requirement you cannot show. Record it. Do not mark it met because it is "usually" done.</p>
+
+<div class="box" id="free">
+<h2>Worksheet for these 22 requirements</h2>
+<p>The free sample is this family, with a line for evidence next to each requirement, so you can score access control before the other families.</p>
+<form action="https://formsubmit.co/pnsgloballlc@gmail.com" method="POST">
+<input type="hidden" name="_subject" value="[SIGNUP] yarosecurity">
+<input type="hidden" name="_next" value="https://yarosim.github.io/yarosecurity/free/">
+<input type="hidden" name="_template" value="table">
+<input type="hidden" name="source" value="yarosecurity-ac-guide">
+<input type="hidden" name="utm" value="" data-utm>
+<input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+<label>Email <input type="email" name="email" required autocomplete="email"></label>
+<button type="submit">Get the free CMMC/NIST 800-171 self-check sample</button>
+</form>
+<p class="small" style="margin-top:12px">We use your email only to send this and occasional updates about this product. Unsubscribe any time by replying "stop". No guarantee of certification or audit outcome.</p>
+</div>
+
+<h2>Questions</h2>
+<details><summary>Are these the official requirement statements?</summary><p>Yes. The numbered lines are the access-control requirements in NIST SP 800-171 Revision 2. If NIST publishes a revision that your contract adopts, use that revision instead.</p></details>
+<details><summary>Does NIST set the lockout count or the screen-lock timer?</summary><p>No. Requirements 3.1.8, 3.1.10, and 3.1.11 tell you to limit failed logons, lock the session, and end the session. Your organization defines the numbers and then shows that the systems enforce them.</p></details>
+<details><summary>What evidence is enough?</summary><p>Something an assessor can look at: an account list, a group membership export, a firewall or wireless configuration, a session-lock setting, or a log of a privileged action. A sentence in a policy, by itself, does not show the control is operating.</p></details>
+<details><summary>Is the free sample the same as this page?</summary><p>The free sample is a worksheet for this same family, with a place to record evidence. This page is the requirement list and a short explanation. The NIST publication remains the source text.</p></details>
+
+<p>Related: <a href="cmmc-level-2-self-assessment.html">Level 2 checklist</a> · <a href="cmmc/index.html">CMMC status guide</a> · <a href="index.html#p2">$149 security self-assessment</a></p>
+<footer>General information, not legal advice and not an assessment. <a href="index.html">Back to YaRo Security</a></footer>
+</div>
+<div id="sticky-cta" hidden>
+<a class="btn" href="#free">Get the free CMMC/NIST 800-171 self-check sample</a>
+<p>No guarantee of certification or audit outcome.</p>
+</div>
+<script src="utm.js"></script>
+</body>
+</html>
