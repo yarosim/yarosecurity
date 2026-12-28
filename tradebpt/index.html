@@ -49,8 +49,9 @@
 <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
 <nav id="site-nav" class="nav" aria-label="Primary"><a href="desk.html">Desk</a><a href="lab.html">Lab</a><a href="review.html">Review</a><a href="index.html" aria-current="page">Markets</a><a href="calculators.html">Calculators</a><a href="backtest.html">Backtest</a><a href="journal.html">Journal</a><a href="alerts.html">Alerts</a><a href="pricing.html">Pricing</a></nav>
 <span class="plan-pill" data-plan-pill>Free</span>
-</div></header>
+</div>
 <p class="wrap disclaimer"><strong>Simulated.</strong> TraderFlo is educational paper tooling. It is not financial advice, a broker, or a way to send live orders.</p>
+</header>
 <main id="main">
 <section class="hero wrap">
 <p class="kicker">Paper only</p>
@@ -63,9 +64,9 @@
 <section id="watchlist" class="wrap block">
 <h2>Crypto watchlist</h2>
 <p class="source-note" id="quote-status">Loading prices…</p>
-<div class="table-wrap"><table id="quote-table" class="cards"><caption class="sr-only">Cryptocurrency prices</caption>
-<thead><tr><th>Coin</th><th class="num">Price (USD)</th><th class="num">Change</th><th></th></tr></thead>
-<tbody id="quote-body"></tbody></table></div>
+<div class="table-wrap quote-reserve"><table id="quote-table" class="cards"><caption class="sr-only">Cryptocurrency prices</caption>
+<thead><tr><th>Coin</th><th class="num">Price (USD)</th><th class="num">Change</th><th>Chart</th></tr></thead>
+<tbody id="quote-body"><tr><td colspan="4">Loading prices…</td></tr></tbody></table></div>
 <div class="form-actions"><button type="button" class="btn ghost" id="quote-refresh">Refresh</button></div>
 <form id="add-coin" class="form-actions"><label>CoinGecko id <input id="coin-id" name="id" autocomplete="off"></label><button class="btn secondary" type="submit">Add</button></form>
 <p id="add-coin-error" class="alert" hidden></p>
@@ -73,7 +74,7 @@
 <section id="charts" class="wrap block">
 <h2>Stock, forex, and crypto charts</h2>
 <p class="source-note">Charts load from <a href="https://www.tradingview.com/">TradingView</a>. Crypto prices above are separate.</p>
-<div id="tv-tape" class="widget-box"></div>
+<div id="tv-tape" class="widget-box" aria-hidden="false"><p class="source-note">Ticker tape loads after the prices table so the first screen stays stable.</p></div>
 <form id="chart-form" class="form-actions">
 <label>Preset <select id="tv-preset"><option value="">Choose</option></select></label>
 <label>Symbol <input id="tv-symbol" value="BITSTAMP:BTCUSD"></label>
@@ -81,8 +82,8 @@
 </form>
 <p id="chart-symbol-note" class="source-note"></p>
 <div class="chart-layout">
-<div id="tv-chart" class="chart-frame card"></div>
-<div id="tv-overview" class="overview-frame card"></div>
+<div id="tv-chart" class="chart-frame card"><p class="source-note">Chart loads when this section is on screen.</p></div>
+<div id="tv-overview" class="overview-frame card"><p class="source-note">Market overview loads when this section is on screen.</p></div>
 </div>
 </section>
 <section class="wrap block">
@@ -140,9 +141,9 @@
 <a class="btn" href="desk.html">Get the free paper-trading demo / free tier</a>
 <p>Paper trading / simulation only.</p>
 </div>
-<script src="config.js"></script>
-<script src="symbols.js"></script>
-<script src="app.js"></script>
-<script src="market.js"></script>
-<script src="../utm.js"></script>
+<script defer src="config.js"></script>
+<script defer src="symbols.js"></script>
+<script defer src="app.js"></script>
+<script defer src="market.js"></script>
+<script defer src="../utm.js"></script>
 </body></html>

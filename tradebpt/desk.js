@@ -24,7 +24,7 @@
       name: "Bot " + id,
       enabled: false,
       copy: 100,
-      buyFee: 0.3,
+      buyFee: 1.25,
       sl: 20,
       tp: 50,
       maxPosition: 250,
@@ -40,9 +40,9 @@
   }
 
   var PRESETS = {
-    Conservative: { copy: 50, buyFee: 0.3, sl: 10, tp: 20, maxPosition: 100, minLiq: 25000, minMc: 20000, maxMc: 2000000, minVol: 5000, minAgeMin: 60, maxMcToLiq: 15, extreme: 40, maxSlip: 1.5 },
-    Balanced: { copy: 100, buyFee: 0.3, sl: 20, tp: 40, maxPosition: 200, minLiq: 8000, minMc: 10000, maxMc: 5000000, minVol: 2000, minAgeMin: 20, maxMcToLiq: 30, extreme: 150, maxSlip: 3 },
-    Degen: { copy: 200, buyFee: 0.5, sl: 35, tp: 80, maxPosition: 400, minLiq: 1500, minMc: 1000, maxMc: 20000000, minVol: 200, minAgeMin: 2, maxMcToLiq: 80, extreme: 400, maxSlip: 8 }
+    Conservative: { copy: 50, buyFee: 1.25, sl: 10, tp: 20, maxPosition: 100, minLiq: 25000, minMc: 20000, maxMc: 2000000, minVol: 5000, minAgeMin: 60, maxMcToLiq: 15, extreme: 40, maxSlip: 1.5 },
+    Balanced: { copy: 100, buyFee: 1.25, sl: 20, tp: 40, maxPosition: 200, minLiq: 8000, minMc: 10000, maxMc: 5000000, minVol: 2000, minAgeMin: 20, maxMcToLiq: 30, extreme: 150, maxSlip: 3 },
+    Degen: { copy: 200, buyFee: 1.25, sl: 35, tp: 80, maxPosition: 400, minLiq: 1500, minMc: 1000, maxMc: 20000000, minVol: 200, minAgeMin: 2, maxMcToLiq: 80, extreme: 400, maxSlip: 8 }
   };
 
   function defaultState() {
@@ -174,6 +174,14 @@
     }
     bot.copy = Math.max(1, field("cfg-copy", bot.copy));
     bot.buyFee = Math.min(20, Math.max(0, field("cfg-fee", bot.buyFee)));
+    if (window.TraderFloCosts) {
+      var costs = window.TraderFloCosts.load();
+      costs.feePct = bot.buyFee;
+      costs.slipPct = Math.min(20, Math.max(0, field("cfg-base-slip", costs.slipPct)));
+      costs.networkUsd = Math.min(1000, Math.max(0, field("cfg-network", costs.networkUsd)));
+      costs.maxPoolPct = Math.min(50, Math.max(0.1, field("cfg-pool", costs.maxPoolPct)));
+      window.TraderFloCosts.save(costs);
+    }
     bot.sl = Math.min(95, Math.max(0.1, field("cfg-sl", bot.sl)));
     bot.tp = Math.min(500, Math.max(0.1, field("cfg-tp", bot.tp)));
     bot.maxPosition = Math.max(1, field("cfg-max", bot.maxPosition));
@@ -206,6 +214,14 @@
       "cfg-maxmc": bot.maxMc, "cfg-vol": bot.minVol, "cfg-age": bot.minAgeMin,
       "cfg-ratio": bot.maxMcToLiq, "cfg-extreme": bot.extreme, "cfg-slip": bot.maxSlip || 3
     };
+    if (window.TraderFloCosts) {
+      var costs = window.TraderFloCosts.load();
+      map["cfg-fee"] = costs.feePct;
+      map["cfg-base-slip"] = costs.slipPct;
+      map["cfg-network"] = costs.networkUsd;
+      map["cfg-pool"] = costs.maxPoolPct;
+      bot.buyFee = costs.feePct;
+    }
     Object.keys(map).forEach(function (id) {
       var el = document.getElementById(id);
       if (el && document.activeElement !== el) el.value = map[id];
@@ -268,15 +284,24 @@
     var liq = row.liq;
     var maxSlip = bot && bot.maxSlip != null ? bot.maxSlip : 3;
     if (!(liq > 0)) return { ok: false, reason: "Simulated fill rejected: pool liquidity was not reported, so slippage cannot be modeled." };
-    var impact = spend / liq;
-    if (impact > maxSlip / 100) return { ok: false, reason: "Simulated fill rejected: modeled price impact " + (impact * 100).toFixed(2) + "% is above your max slippage of " + maxSlip + "%." };
+    var Costs = window.TraderFloCosts;
+    var quoted = Costs ? Costs.quote({
+      side: side,
+      price: row.price,
+      notional: spend,
+      liquidityUsd: liq,
+      maxSlipPct: maxSlip,
+      costs: Costs.load()
+    }) : null;
+    if (quoted && !quoted.ok) return { ok: false, reason: quoted.reason, quote: quoted };
+    var impact = quoted ? quoted.totalSlipPct / 100 : spend / (liq / 2);
     var hash = 0;
     var key = String(row.pairAddress || "");
     for (var i = 0; i < key.length; i++) hash = (hash + key.charCodeAt(i) * (i + 1)) % 23;
     if (impact > 0.01 && hash === 0) return { ok: false, reason: "Simulated fill failed: the modeled route did not clear. Paper only, nothing was sent on-chain." };
-    var price = side === "sell" ? row.price * (1 - impact) : row.price * (1 + impact);
+    var price = quoted ? quoted.fillPrice : (side === "sell" ? row.price * (1 - impact) : row.price * (1 + impact));
     if (!(price > 0)) return { ok: false, reason: "Simulated fill rejected: price after slippage is not usable." };
-    return { ok: true, price: price, impact: impact };
+    return { ok: true, price: price, impact: impact, quote: quoted };
   }
 
   function paperBuy(row, usd, botId, manual, reason) {
@@ -289,12 +314,14 @@
     if (!(spend >= 1)) throw new Error("Paper size is below $1 or cash is too low.");
     var quote = quoteFill(row, spend, "buy", bot);
     if (!quote.ok) throw new Error(quote.reason);
-    var fee = spend * (bot.buyFee / 100);
+    var costs = window.TraderFloCosts ? window.TraderFloCosts.load() : { feePct: bot.buyFee, networkUsd: 0 };
+    var fee = spend * ((costs.feePct != null ? costs.feePct : bot.buyFee) / 100) + (Number(costs.networkUsd) || 0);
     var net = spend - fee;
     if (!(net > 0)) throw new Error("The fee uses the whole paper order.");
     var px = quote.price;
     var qty = net / px;
     state.cash -= spend;
+    var grossCost = spend;
     var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
     state.positions.push({
       id: id,
@@ -304,12 +331,15 @@
       last: row.price,
       qty: qty,
       cost: spend,
+      liq: row.liq,
+      mid: row.price,
+      fee: fee,
       stop: px * (1 - bot.sl / 100),
       take: px * (1 + bot.tp / 100),
       opened: Date.now(),
       bot: manual ? "manual" : bot.id
     });
-    state.fills.push({ id: id, t: Date.now(), side: "buy", symbol: row.symbol, usd: spend, price: px, pair: row.pairAddress, bot: manual ? "manual" : bot.id, pnl: null, impact: quote.impact });
+    state.fills.push({ id: id, t: Date.now(), side: "buy", symbol: row.symbol, usd: spend, price: px, pair: row.pairAddress, bot: manual ? "manual" : bot.id, pnl: null, impact: quote.impact, fee: fee, grossUsd: grossCost, networkUsd: Number(costs.networkUsd) || 0 });
     log(why + " Opened " + row.symbol + " for " + compactUsd(spend) + " at " + formatPx(px) + ".");
     rememberEquity();
     save();
@@ -317,15 +347,18 @@
 
   function paperSell(pos, row, reason) {
     var price = row && row.price ? row.price : (typeof row === "number" ? row : 0);
-    var book = row && row.price ? row : { price: price, liq: pos.liq || 100000000, pairAddress: pos.pair };
+    var book = row && row.price ? row : { price: price, liq: pos.liq, pairAddress: pos.pair };
+    if (!(book.liq > 0) && pos.liq > 0) book.liq = pos.liq;
     if (!(book.price > 0)) throw new Error("No live price to close that paper position.");
     var bot = activeBot();
     var quote = quoteFill(book, pos.qty * book.price, "sell", bot);
     if (!quote.ok) throw new Error(quote.reason);
+    var costs = window.TraderFloCosts ? window.TraderFloCosts.load() : { feePct: bot.buyFee, networkUsd: 0 };
     var gross = pos.qty * quote.price;
-    var fee = gross * (bot.buyFee / 100);
+    var fee = gross * ((costs.feePct != null ? costs.feePct : bot.buyFee) / 100) + (Number(costs.networkUsd) || 0);
     var proceeds = gross - fee;
     var pnl = proceeds - pos.cost;
+    var grossPnl = (pos.mid > 0 ? (pos.qty * book.price) : pos.qty * book.price) - (pos.mid > 0 ? pos.qty * pos.mid : pos.cost);
     state.cash += proceeds;
     state.positions = state.positions.filter(function (p) { return p.id !== pos.id; });
     state.fills.push({
@@ -338,6 +371,9 @@
       pair: pos.pair,
       bot: pos.bot,
       pnl: pnl,
+      grossPnl: grossPnl,
+      costDrag: grossPnl - pnl,
+      fee: fee,
       reason: reason || "close",
       impact: quote.impact
     });
@@ -351,7 +387,7 @@
   function findRow(pair) {
     for (var i = 0; i < ui.rows.length; i++) if (ui.rows[i].pairAddress === pair) return ui.rows[i];
     var fresh = ui.fresh[pair];
-    return fresh ? { pairAddress: pair, price: fresh.price, symbol: fresh.symbol } : null;
+    return fresh ? { pairAddress: pair, price: fresh.price, symbol: fresh.symbol, liq: fresh.liq } : null;
   }
 
   function guardPositions() {
@@ -507,7 +543,7 @@
 
   function rememberPrices(rows) {
     rows.forEach(function (row) {
-      if (row.pairAddress && row.price > 0) ui.fresh[row.pairAddress] = { price: row.price, symbol: row.symbol, at: Date.now() };
+      if (row.pairAddress && row.price > 0) ui.fresh[row.pairAddress] = { price: row.price, symbol: row.symbol, liq: row.liq, at: Date.now() };
     });
     state.positions.forEach(function (pos) {
       if (ui.fresh[pos.pair]) pos.last = ui.fresh[pos.pair].price;
@@ -1179,7 +1215,7 @@
       btn.className = "rowbtn";
       btn.textContent = "Close";
       btn.addEventListener("click", function () {
-        var live = findRow(pos.pair) || { price: pos.last || pos.entry, liq: 1e9, pairAddress: pos.pair };
+        var live = findRow(pos.pair) || { price: pos.last || pos.entry, liq: pos.liq, pairAddress: pos.pair };
         try { paperSell(pos, live, "manual"); render(); loadChart(false); }
         catch (err) { document.getElementById("trade-msg").textContent = err.message; }
       });
@@ -1239,7 +1275,10 @@
     document.getElementById("open-count").textContent = String(state.positions.length);
     var closed = state.fills.filter(function (f) { return f.side === "sell" && typeof f.pnl === "number"; });
     var wins = closed.filter(function (f) { return f.pnl > 0; });
-    document.getElementById("balance-sub").textContent = state.positions.length + " open · " + closed.length + " closed" + (closed.length ? " · " + wins.length + " wins" : "");
+    var netClosed = closed.reduce(function (s, f) { return s + f.pnl; }, 0);
+    var grossClosed = closed.reduce(function (s, f) { return s + (typeof f.grossPnl === "number" ? f.grossPnl : f.pnl); }, 0);
+    var drag = closed.reduce(function (s, f) { return s + (typeof f.costDrag === "number" ? f.costDrag : 0); }, 0);
+    document.getElementById("balance-sub").textContent = state.positions.length + " open · " + closed.length + " closed" + (closed.length ? " · " + wins.length + " wins · gross " + compactUsd(grossClosed) + " · net " + compactUsd(netClosed) + " · cost drag " + compactUsd(drag) : "");
     var tape = document.getElementById("ticker-track");
     var items = (ui.majors || []).map(function (m) {
       return m.symbol + " " + formatPx(m.price) + " " + formatPct(m.change);
@@ -1279,6 +1318,39 @@
     return parts.length ? parts.join(" · ") : "no per-bot P&L yet";
   }
 
+  function updateCostPreview() {
+    var box = document.getElementById("cost-preview");
+    var warn = document.getElementById("liq-warn");
+    if (!box) return;
+    if (!ui.selected || !(ui.selected.price > 0) || !window.TraderFloCosts) {
+      box.textContent = "Select a pair to estimate simulated fill costs. Simulated, not financial advice.";
+      if (warn) warn.hidden = true;
+      return;
+    }
+    var usd = Number(document.getElementById("manual-usd").value);
+    var preview = window.TraderFloCosts.quote({
+      side: "buy",
+      price: ui.selected.price,
+      notional: usd,
+      liquidityUsd: ui.selected.liq,
+      maxSlipPct: activeBot().maxSlip,
+      costs: window.TraderFloCosts.load()
+    });
+    box.textContent = window.TraderFloCosts.formatQuote(preview) + (preview.warnings.length ? " " + preview.warnings.join(" ") : "");
+    if (warn) {
+      if (!preview.ok) {
+        warn.hidden = false;
+        warn.textContent = preview.reason;
+      } else if (preview.warnings.length) {
+        warn.hidden = false;
+        warn.textContent = preview.warnings.join(" ");
+      } else {
+        warn.hidden = true;
+        warn.textContent = "";
+      }
+    }
+  }
+
   function render() {
     renderHeader();
     renderAgents();
@@ -1287,6 +1359,7 @@
     renderFills();
     renderPositions();
     renderChartMeta();
+    updateCostPreview();
     drawSpark();
     drawBars();
     drawFlow();
@@ -1312,7 +1385,22 @@
     if (!box) return;
     box.hidden = false;
     document.getElementById("ticket-status").textContent = ticket.status;
-    document.getElementById("ticket-detail").textContent = ticket.symbol + " limit " + ticket.limit + " qty " + ticket.qty + ". Fee " + ticket.fee.toFixed(4) + ". Spend " + ticket.spend.toFixed(2) + " vs cap " + ticket.cap + ". " + (ticket.reason || "");
+    var detail = ticket.symbol + " limit " + ticket.limit + " qty " + ticket.qty + ". Fee " + ticket.fee.toFixed(4) + ". Spend " + ticket.spend.toFixed(2) + " vs cap " + ticket.cap + ". " + (ticket.reason || "");
+    if (window.TraderFloCosts && ui.selected) {
+      var preview = window.TraderFloCosts.quote({
+        side: "buy",
+        price: ui.selected.price,
+        notional: Number(ticket.spend) || Number(document.getElementById("manual-usd").value),
+        liquidityUsd: ui.selected.liq,
+        costs: window.TraderFloCosts.load()
+      });
+      detail += " Gross vs net: fee $" + preview.feeUsd.toFixed(4) + ", network $" + preview.networkUsd.toFixed(4) + ", est. impact " + (preview.impactPct == null ? "n/a" : preview.impactPct.toFixed(2) + "%") + ", break-even move " + (preview.breakEvenMovePct == null ? "n/a" : preview.breakEvenMovePct.toFixed(2) + "%") + ". Simulated, not financial advice.";
+      ticket.grossPnl = 0;
+      ticket.costDrag = preview.totalCostUsd;
+      ticket.breakEvenMovePct = preview.breakEvenMovePct;
+      ticket.impactPct = preview.impactPct;
+    }
+    document.getElementById("ticket-detail").textContent = detail;
     if (window.TraderFloStore) window.TraderFloStore.put("tickets", ticket).catch(function () {});
   }
 
@@ -1353,7 +1441,7 @@
     var usd = Number(document.getElementById("manual-usd").value);
     try {
       paperBuy(ui.selected, usd, activeBot().id, true);
-      msg.textContent = "Simulated buy filled. Fee and liquidity slippage are included. Nothing was sent on-chain.";
+      msg.textContent = "Simulated buy filled. Fee, slippage, network fee, and estimated pool impact are included. Nothing was sent on-chain.";
       render();
       drawChart();
     } catch (err) {
@@ -1445,6 +1533,8 @@
   });
   document.getElementById("rules-form").addEventListener("change", function () { readBotForm(); renderScanner(); });
   document.getElementById("paper-buy").addEventListener("click", manualBuy);
+  var usdInput = document.getElementById("manual-usd");
+  if (usdInput) usdInput.addEventListener("input", updateCostPreview);
   var approveBtn = document.getElementById("ticket-approve");
   if (approveBtn) approveBtn.addEventListener("click", function () {
     if (!openTicket) return;

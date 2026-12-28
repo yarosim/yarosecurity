@@ -124,11 +124,12 @@
     if (!(Number(liquidity) > 0) || !(Number(spend) > 0)) {
       return { skip: true, slippage: null, reason: "skipped: liquidity or size was missing, so slippage is unknown" };
     }
-    var slippage = Number(spend) / Number(liquidity);
+    /* Constant-product estimate: size / (liquidity/2). Labeled as an estimate. */
+    var slippage = (Number(spend) / (Number(liquidity) / 2));
     if (slippage > limit) {
-      return { skip: true, slippage: slippage, reason: "skipped: estimated slippage " + (slippage * 100).toFixed(2) + "% is above " + (limit * 100).toFixed(2) + "%" };
+      return { skip: true, slippage: slippage, reason: "skipped: estimated pool impact " + (slippage * 100).toFixed(2) + "% is above " + (limit * 100).toFixed(2) + "%" };
     }
-    return { skip: false, slippage: slippage, reason: "slippage " + (slippage * 100).toFixed(2) + "% is within the cap" };
+    return { skip: false, slippage: slippage, reason: "estimated pool impact " + (slippage * 100).toFixed(2) + "% is within the cap" };
   }
 
   function commit(log, entry) {

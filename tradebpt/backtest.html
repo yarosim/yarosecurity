@@ -33,12 +33,13 @@
 <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
 <nav id="site-nav" class="nav" aria-label="Primary"><a href="desk.html">Desk</a><a href="lab.html">Lab</a><a href="review.html">Review</a><a href="index.html">Markets</a><a href="calculators.html">Calculators</a><a href="backtest.html" aria-current="page">Backtest</a><a href="journal.html">Journal</a><a href="alerts.html">Alerts</a><a href="pricing.html">Pricing</a></nav>
 <span class="plan-pill" data-plan-pill>Free</span>
-</div></header>
+</div>
 <p class="wrap disclaimer"><strong>Simulated.</strong> TraderFlo is educational paper tooling. It is not financial advice, a broker, or a way to send live orders.</p>
+</header>
 <main id="main" class="wrap">
 <h1>Simulated backtest</h1>
 <p class="sim-flag" id="bt-sim" hidden>SIMULATED</p>
-<p class="fine">Pro runs an SMA crossover. Elite adds EMA, RSI, Donchian, and the comparison. Results are not a track record.</p>
+<p class="fine">Pro runs an SMA crossover. Elite adds EMA, RSI, Donchian, and the comparison. Results are not a track record. Default costs are assumptions: 1.25% fee and 0.50% slippage per side, plus an optional network fee. Simulated, not financial advice.</p>
 <form id="backtest-form" class="card">
 <div class="form-grid">
 <label class="field">Coin <select id="bt-coin"></select></label>
@@ -61,8 +62,10 @@
 </div>
 <div class="form-grid">
 <label class="field">Capital <input id="bt-capital" type="number" value="10000" min="1"></label>
-<label class="field">Fee % <input id="bt-fee" type="number" value="0.1" min="0" step="0.01"></label>
-<label class="field">Slippage % <input id="bt-slip" type="number" value="0.05" min="0" step="0.01"></label>
+<label class="field">Fee % per side <input id="bt-fee" type="number" value="1.25" min="0" step="0.01"></label>
+<label class="field">Slippage % per side <input id="bt-slip" type="number" value="0.5" min="0" step="0.01"></label>
+<label class="field">Network USD per fill <input id="bt-network" type="number" value="0" min="0" step="0.01"></label>
+<label class="field">Pool liquidity USD (optional) <input id="bt-liq" type="number" value="" min="0" step="1" placeholder="Estimate impact if known"></label>
 <label class="field">Allocation % <input id="bt-alloc" type="number" value="100" min="1" max="100"></label>
 </div>
 <label><input id="bt-reuse" type="checkbox"> Reuse the last price series</label>
@@ -95,9 +98,10 @@
 <a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="../">Yaro Security</a>
 <a href="mailto:pnsgloballlc@gmail.com">pnsgloballlc@gmail.com</a>
 </nav></div></footer>
-<script src="config.js"></script>
-<script src="symbols.js"></script>
-<script src="app.js"></script>
-<script src="backtest.js"></script>
-<script src="../utm.js"></script>
+<script defer src="config.js"></script>
+<script defer src="symbols.js"></script>
+<script defer src="costs.js"></script>
+<script defer src="app.js"></script>
+<script defer src="backtest.js"></script>
+<script defer src="../utm.js"></script>
 </body></html>

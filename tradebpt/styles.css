@@ -217,6 +217,7 @@ td.num, th.num, .num { text-align: right; font-variant-numeric: tabular-nums; fo
   border-radius: 6px;
 }
 .widget-box { min-height: 46px; }
+.quote-reserve { min-height: 520px; }
 .chart-frame { height: 560px; }
 .overview-frame { height: 480px; }
 .chart-layout { display: grid; grid-template-columns: 1.45fr 0.85fr; gap: 14px; }
