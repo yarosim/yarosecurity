@@ -156,11 +156,19 @@
     var capital = options.capital;
     var feeRate = options.feePct / 100;
     var slip = (Number(options.slipPct) || 0) / 100;
+    var networkUsd = Number(options.networkUsd) || 0;
+    var liquidityUsd = Number(options.liquidityUsd) || 0;
     var alloc = options.allocationPct / 100;
     if (!(capital > 0)) throw new Error("Starting capital has to be greater than zero.");
     if (!(options.feePct >= 0) || options.feePct > 20) throw new Error("Fee per fill has to be between 0 and 20 percent.");
     if (!(slip >= 0) || slip > 0.2) throw new Error("Slippage has to be between 0 and 20 percent.");
+    if (!(networkUsd >= 0) || networkUsd > 1000) throw new Error("Network fee has to be between 0 and 1000 dollars.");
     if (!(options.allocationPct > 0) || options.allocationPct > 100) throw new Error("Allocation has to be greater than zero and at most 100 percent.");
+
+    function fillSlip(notional) {
+      var impact = liquidityUsd > 0 ? notional / (liquidityUsd / 2) : 0;
+      return slip + impact;
+    }
 
     var cash = capital;
     var shares = 0;
@@ -168,8 +176,14 @@
     var entry = null;
     var trades = [];
     var equity = new Array(closes.length);
+    var grossEquity = new Array(closes.length);
     var held = new Array(closes.length).fill(false);
     var signals = built.signals;
+    var costDrag = 0;
+    var grossCash = capital;
+    var grossShares = 0;
+    var grossInPos = false;
+    var grossEntryBudget = 0;
 
     for (var i = 0; i < closes.length; i++) {
       if (i >= start) {
@@ -177,44 +191,69 @@
         var price = closes[i];
         if (want && !inPos) {
           var budget = cash * alloc;
-          var fee = budget * feeRate;
+          var thisSlip = fillSlip(budget);
+          var fee = budget * feeRate + networkUsd;
           var net = budget - fee;
-          var entryPx = price * (1 + slip);
+          var entryPx = price * (1 + thisSlip);
           if (net > 0 && entryPx > 0) {
             shares = net / entryPx;
             cash -= budget;
             inPos = true;
-            entry = { index: i, price: entryPx, budget: budget };
+            entry = { index: i, price: entryPx, budget: budget, mid: price };
+            costDrag += fee + budget * thisSlip;
+          }
+          if (!grossInPos) {
+            var gBudget = grossCash * alloc;
+            if (gBudget > 0 && price > 0) {
+              grossShares = gBudget / price;
+              grossCash -= gBudget;
+              grossInPos = true;
+              grossEntryBudget = gBudget;
+            }
           }
         } else if (!want && inPos) {
-          var exitPx = price * (1 - slip);
+          var exitSlip = fillSlip(shares * price);
+          var exitPx = price * (1 - exitSlip);
           var gross = shares * exitPx;
-          var exitFee = gross * feeRate;
+          var exitFee = gross * feeRate + networkUsd;
           var proceeds = gross - exitFee;
           cash += proceeds;
+          var grossPnl = grossShares * price - grossEntryBudget;
+          var netPnl = proceeds - entry.budget;
+          costDrag += exitFee + (shares * price) * exitSlip;
           trades.push({
             entryDate: dates[entry.index],
             exitDate: dates[i],
             entryPrice: entry.price,
             exitPrice: exitPx,
-            pnl: proceeds - entry.budget,
-            ret: entry.budget > 0 ? (proceeds - entry.budget) / entry.budget : 0
+            pnl: netPnl,
+            grossPnl: grossPnl,
+            costDrag: grossPnl - netPnl,
+            ret: entry.budget > 0 ? netPnl / entry.budget : 0
           });
           shares = 0;
           inPos = false;
           entry = null;
+          if (grossInPos) {
+            grossCash += grossShares * price;
+            grossShares = 0;
+            grossInPos = false;
+            grossEntryBudget = 0;
+          }
         }
       }
       held[i] = inPos;
       equity[i] = cash + shares * closes[i];
+      grossEquity[i] = grossCash + grossShares * closes[i];
     }
 
     var bh = new Array(closes.length);
     var bhShares = 0;
     var bhCash = capital;
-    var bhEntry = closes[start] * (1 + slip);
+    var bhSlip = fillSlip(capital);
+    var bhEntry = closes[start] * (1 + bhSlip);
     if (bhEntry > 0) {
-      var bhNet = capital - capital * feeRate;
+      var bhNet = capital - capital * feeRate - networkUsd;
       bhShares = bhNet / bhEntry;
       bhCash = 0;
     }
@@ -231,19 +270,34 @@
     for (var h = start; h < held.length; h++) if (held[h]) inMarket++;
     var finalEquity = equity[equity.length - 1];
     var bhFinal = bh[bh.length - 1];
+    var grossFinal = grossEquity[grossEquity.length - 1];
+    var be = null;
+    if (root.TraderFloCosts) {
+      be = root.TraderFloCosts.breakEven({
+        price: closes[start],
+        spend: capital * alloc,
+        liquidityUsd: liquidityUsd || null,
+        costs: { feePct: options.feePct, slipPct: options.slipPct, networkUsd: networkUsd, maxPoolPct: 50 }
+      });
+    }
 
     return {
       trades: trades,
       equity: equity,
+      grossEquity: grossEquity,
       buyHold: bh,
       open: inPos,
       start: start,
       stats: {
         tradeCount: trades.length,
         totalReturn: (finalEquity - capital) / capital,
+        grossReturn: (grossFinal - capital) / capital,
+        costDrag: costDrag,
+        breakEvenMovePct: be,
         maxDrawdown: maxDrawdown(equity, start),
         buyHoldReturn: (bhFinal - capital) / capital,
         finalEquity: finalEquity,
+        grossEquity: grossFinal,
         buyHoldEquity: bhFinal,
         winRate: trades.length ? wins.length / trades.length : null,
         profitFactor: losses.length ? grossWin / Math.abs(grossLoss) : null,
@@ -369,6 +423,8 @@
       capital: Number(document.getElementById("bt-capital").value),
       feePct: Number(document.getElementById("bt-fee").value),
       slipPct: Number(document.getElementById("bt-slip").value),
+      networkUsd: Number(document.getElementById("bt-network") && document.getElementById("bt-network").value) || 0,
+      liquidityUsd: Number(document.getElementById("bt-liq") && document.getElementById("bt-liq").value) || 0,
       allocationPct: Number(document.getElementById("bt-alloc").value)
     };
   }
@@ -507,12 +563,15 @@
     panel.hidden = false;
     document.getElementById("bt-sim").hidden = false;
     var names = { sma: "SMA crossover", ema: "EMA crossover", rsi: "RSI reversion", donchian: "Donchian breakout" };
-    document.getElementById("bt-setup").textContent = names[options.strategy] + " · " + source + " · " + result.stats.startDate + " to " + result.stats.endDate + " · starting " + F.formatUsd(options.capital) + " · fee " + options.feePct + "% and slippage " + (options.slipPct || 0) + "% per fill · allocation " + options.allocationPct + "%. SIMULATED. A signal at one close is filled at the next close, worse by the slippage percent. Open positions are marked to the last close and are not counted as closed trades. Buy and hold enters on the first date a fill was possible, with the same fee and entry slippage, and is marked to the last close.";
+    document.getElementById("bt-setup").textContent = names[options.strategy] + " · " + source + " · " + result.stats.startDate + " to " + result.stats.endDate + " · starting " + F.formatUsd(options.capital) + " · fee " + options.feePct + "% , slippage " + (options.slipPct || 0) + "% and network " + F.formatUsd(options.networkUsd || 0) + " per fill · allocation " + options.allocationPct + "%. SIMULATED, not financial advice. A signal at one close is filled at the next close, worse by slippage and, when pool liquidity is entered, estimated impact size/(liquidity/2). Open positions are marked to the last close and are not counted as closed trades. Buy and hold enters on the first date a fill was possible, with the same costs, and is marked to the last close.";
     var stats = document.getElementById("bt-stats");
     stats.replaceChildren();
     var s = result.stats;
     stats.appendChild(stat("Closed trades", F.formatNum(s.tradeCount, 0)));
-    stats.appendChild(stat("Simulated total return", F.formatPct(s.totalReturn * 100)));
+    stats.appendChild(stat("Simulated net return", F.formatPct(s.totalReturn * 100)));
+    stats.appendChild(stat("Simulated gross return", F.formatPct((s.grossReturn || 0) * 100)));
+    stats.appendChild(stat("Total cost drag", F.formatUsd(s.costDrag || 0)));
+    stats.appendChild(stat("Break-even move", s.breakEvenMovePct == null ? "—" : F.formatPct(s.breakEvenMovePct, 2)));
     stats.appendChild(stat("Max drawdown", F.formatPct(-s.maxDrawdown * 100).replace("+", "")));
     stats.appendChild(stat("Buy and hold return", F.formatPct(s.buyHoldReturn * 100)));
     stats.appendChild(stat("Final equity", F.formatUsd(s.finalEquity)));
@@ -691,6 +750,23 @@
 
   fillCoins();
   toggleFields();
+  if (root.TraderFloCosts) {
+    var savedCosts = root.TraderFloCosts.load();
+    var feeEl = document.getElementById("bt-fee");
+    var slipEl = document.getElementById("bt-slip");
+    var netEl = document.getElementById("bt-network");
+    if (feeEl) feeEl.value = savedCosts.feePct;
+    if (slipEl) slipEl.value = savedCosts.slipPct;
+    if (netEl) netEl.value = savedCosts.networkUsd;
+    document.getElementById("backtest-form").addEventListener("change", function () {
+      root.TraderFloCosts.save({
+        feePct: Number(document.getElementById("bt-fee").value),
+        slipPct: Number(document.getElementById("bt-slip").value),
+        networkUsd: Number(document.getElementById("bt-network") && document.getElementById("bt-network").value) || 0,
+        maxPoolPct: savedCosts.maxPoolPct
+      });
+    });
+  }
   document.getElementById("bt-strategy").addEventListener("change", toggleFields);
   document.getElementById("backtest-form").addEventListener("submit", runOne);
   document.getElementById("bt-compare-btn").addEventListener("click", runCompare);

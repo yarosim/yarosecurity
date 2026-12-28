@@ -76,7 +76,9 @@
       return;
     }
     var tear = window.TraderFloTear.stats(survivor.equity, null, survivor.trades, survivor.survivor.result.exposure, null);
-    basic.textContent = "Simulated total return " + window.TraderFloTear.pct(tear.totalReturn) + ". Max drawdown " + window.TraderFloTear.pct(tear.maxDrawdown) + ". Win rate " + window.TraderFloTear.pct(tear.winRate) + ".";
+    var costs = window.TraderFloCosts ? window.TraderFloCosts.load() : { feePct: 1.25, slipPct: 0.5, networkUsd: 0 };
+    var be = window.TraderFloCosts ? window.TraderFloCosts.breakEven({ price: 1, spend: 10000, costs: costs }) : null;
+    basic.textContent = "Simulated net return " + window.TraderFloTear.pct(tear.totalReturn) + ". Gross return " + window.TraderFloTear.pct(survivor.grossReturn) + ". Cost drag " + ((survivor.costDrag || 0) * 100).toFixed(2) + "% of unit capital. Break-even move " + (be == null ? "—" : be.toFixed(2) + "%") + ". Max drawdown " + window.TraderFloTear.pct(tear.maxDrawdown) + ". Win rate " + window.TraderFloTear.pct(tear.winRate) + ". Simulated, not financial advice.";
     if (F.allows("elite") && result.stresses) {
       var stress = document.getElementById("lab-stress");
       stress.hidden = false;
@@ -103,6 +105,13 @@
     render(event.data.result, lastSource);
   };
 
+  if (window.TraderFloCosts) {
+    var saved = window.TraderFloCosts.load();
+    document.getElementById("lab-fee").value = saved.feePct;
+    document.getElementById("lab-slip").value = saved.slipPct;
+    document.getElementById("lab-network").value = saved.networkUsd;
+  }
+
   var lastSource = "";
   document.getElementById("lab-run").addEventListener("click", function () {
     document.getElementById("lab-run").disabled = true;
@@ -110,12 +119,20 @@
       lastSource = "Coinbase " + document.getElementById("lab-market").value + " daily candles (" + bars.length + ")";
       return loadFunding(bars).then(function (funding) {
         if (!funding.length) lastSource += ". Funding carry will be marked unavailable if the public history is empty.";
+        var costs = window.TraderFloCosts ? window.TraderFloCosts.save({
+          feePct: Number(document.getElementById("lab-fee").value),
+          slipPct: Number(document.getElementById("lab-slip").value),
+          networkUsd: Number(document.getElementById("lab-network").value),
+          maxPoolPct: window.TraderFloCosts.load().maxPoolPct
+        }) : { feePct: 1.25, slipPct: 0.5, networkUsd: 0 };
         worker.postMessage({
           bars: bars,
           funding: funding,
           families: families(),
-          feeRate: 0.001,
-          slip: 0.0005,
+          feeRate: costs.feePct / 100,
+          slip: costs.slipPct / 100,
+          networkUsd: costs.networkUsd,
+          capital: 10000,
           stress: F.allows("elite")
         });
       });

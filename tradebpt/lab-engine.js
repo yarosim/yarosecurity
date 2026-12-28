@@ -58,13 +58,21 @@
     return signals;
   }
 
-  function simulate(bars, signals, feeRate, slip) {
+  function simulate(bars, signals, feeRate, slip, extra) {
+    extra = extra || {};
+    var networkUsd = Number(extra.networkUsd) || 0;
+    var capital = Number(extra.capital) > 0 ? Number(extra.capital) : 10000;
+    var netFrac = capital > 0 ? networkUsd / capital : 0;
     var cash = 1;
     var shares = 0;
     var inPos = false;
     var entry = null;
     var trades = [];
     var equity = new Array(bars.length);
+    var grossCash = 1;
+    var grossShares = 0;
+    var grossIn = false;
+    var costDrag = 0;
     var held = 0;
     for (var i = 0; i < bars.length; i++) {
       if (i > 0 && signals) {
@@ -72,25 +80,50 @@
         var px = bars[i].c;
         if (want && !inPos && px > 0) {
           var buyPx = px * (1 + slip);
-          var fee = cash * feeRate;
-          shares = (cash - fee) / buyPx;
-          entry = { i: i, spend: cash };
-          cash = 0;
-          inPos = true;
+          var fee = cash * feeRate + netFrac;
+          if (cash - fee > 0) {
+            shares = (cash - fee) / buyPx;
+            entry = { i: i, spend: cash, mid: px };
+            costDrag += fee + cash * slip;
+            cash = 0;
+            inPos = true;
+          }
+          if (!grossIn) {
+            grossShares = grossCash / px;
+            grossCash = 0;
+            grossIn = true;
+          }
         } else if (!want && inPos) {
           var sellPx = px * (1 - slip);
           var gross = shares * sellPx;
-          var exitFee = gross * feeRate;
+          var exitFee = gross * feeRate + netFrac;
           cash = gross - exitFee;
-          trades.push({ entry: entry.i, exit: i, ret: entry.spend > 0 ? cash / entry.spend - 1 : 0 });
+          var grossRet = entry && entry.mid > 0 ? px / entry.mid - 1 : 0;
+          var netRet = entry && entry.spend > 0 ? cash / entry.spend - 1 : 0;
+          costDrag += exitFee + (shares * px) * slip;
+          trades.push({ entry: entry.i, exit: i, ret: netRet, grossRet: grossRet, costDrag: grossRet - netRet });
           shares = 0;
           inPos = false;
+          if (grossIn) {
+            grossCash = grossShares * px;
+            grossShares = 0;
+            grossIn = false;
+          }
         }
       }
       if (inPos) held++;
       equity[i] = cash + shares * bars[i].c;
     }
-    return { equity: equity, trades: trades, exposure: bars.length ? held / bars.length : 0 };
+    var last = equity[equity.length - 1];
+    var grossLast = grossCash + grossShares * (bars.length ? bars[bars.length - 1].c : 0);
+    return {
+      equity: equity,
+      trades: trades,
+      exposure: bars.length ? held / bars.length : 0,
+      netReturn: last == null ? 0 : last - 1,
+      grossReturn: grossLast - 1,
+      costDrag: costDrag
+    };
   }
 
   function weekKey(t) {
@@ -150,13 +183,13 @@
     return null;
   }
 
-  function evaluate(family, bars, rule, funding, feeRate, slip) {
+  function evaluate(family, bars, rule, funding, feeRate, slip, extra) {
     var signals = signalsFor(family, bars, rule, funding);
     if (!signals) return { unavailable: true, reason: "funding history is not available for this run" };
     var split = oosSlice(bars);
     var testSignals = signalsFor(family, split.test, rule, funding);
-    var sim = simulate(split.test, testSignals, feeRate, slip);
-    var full = simulate(bars, signals, feeRate, slip);
+    var sim = simulate(split.test, testSignals, feeRate, slip, extra);
+    var full = simulate(bars, signals, feeRate, slip, extra);
     var perMonth = tradesPerMonth(full.trades, bars);
     var last = sim.equity[sim.equity.length - 1];
     var oosReturn = last == null ? 0 : last - 1;
@@ -173,10 +206,10 @@
       var prev = sim.equity[i - 1];
       if (prev > 0 && v / prev - 1 < -0.04) killed = killed || "an out-of-sample day lost more than the 4% gate";
     });
-    return { oosReturn: oosReturn, maxDd: maxDd, tradesPerMonth: perMonth, equity: full.equity, trades: full.trades, exposure: full.exposure, killed: killed, sim: full };
+    return { oosReturn: oosReturn, maxDd: maxDd, tradesPerMonth: perMonth, equity: full.equity, trades: full.trades, exposure: full.exposure, killed: killed, sim: full, grossReturn: full.grossReturn, costDrag: full.costDrag };
   }
 
-  function runFamily(family, bars, funding, feeRate, slip) {
+  function runFamily(family, bars, funding, feeRate, slip, extra) {
     if (family === "funding" && (!funding || !funding.length)) {
       return { family: family, unavailable: true, rounds: [{ round: 1, decision: "killed", reason: "funding history unavailable from the public source", rule: {} }], graduated: false };
     }
@@ -195,7 +228,7 @@
         var changed = Object.keys(rules[r]).filter(function (k) { return rules[r][k] !== rules[r - 1][k]; });
         if (changed.length !== 1) rule = Object.assign({}, rules[r - 1], rules[r]);
       }
-      var result = evaluate(family, bars, rules[r], funding, feeRate, slip);
+      var result = evaluate(family, bars, rules[r], funding, feeRate, slip, extra);
       var score = result.killed ? -Infinity : result.oosReturn;
       var decision = "killed";
       var reason = result.killed || "out-of-sample return did not improve";
@@ -221,15 +254,17 @@
       graduated: graduated && kept >= 3,
       survivor: best,
       equity: best ? best.result.equity : null,
-      trades: best ? best.result.trades : []
+      trades: best ? best.result.trades : [],
+      grossReturn: best ? best.result.grossReturn : null,
+      costDrag: best ? best.result.costDrag : null
     };
   }
 
-  function stress(family, bars, rule, weeks, feeRate, slip, funding) {
+  function stress(family, bars, rule, weeks, feeRate, slip, funding, extra) {
     var slice = onlyWeeks(bars, weeks);
     if (slice.length < 5) return { available: false, reason: "not enough bars in the worst weeks" };
     var signals = signalsFor(family, slice, rule, funding);
-    var sim = simulate(slice, signals, feeRate, slip);
+    var sim = simulate(slice, signals, feeRate, slip, extra);
     var last = sim.equity[sim.equity.length - 1];
     return { available: true, bars: slice.length, ret: last - 1, trades: sim.trades.length };
   }
@@ -240,10 +275,11 @@
     var usable = withoutWeeks(bars, weeks);
     if (usable.length < 40) usable = bars.slice();
     var families = input.families || ["donchian"];
-    var fee = input.feeRate == null ? 0.001 : input.feeRate;
-    var slip = input.slip == null ? 0.0005 : input.slip;
+    var fee = input.feeRate == null ? 0.0125 : input.feeRate;
+    var slip = input.slip == null ? 0.005 : input.slip;
+    var extra = { networkUsd: input.networkUsd || 0, capital: input.capital || 10000 };
     var reports = families.map(function (family) {
-      return runFamily(family, usable, input.funding, fee, slip);
+      return runFamily(family, usable, input.funding, fee, slip, extra);
     });
     var stresses = [];
     if (input.stress) {
@@ -252,7 +288,7 @@
           stresses.push({ family: report.family, available: false, reason: "no surviving rule" });
           return;
         }
-        var row = stress(report.family, bars, report.survivor.rule, weeks, fee, slip, input.funding);
+        var row = stress(report.family, bars, report.survivor.rule, weeks, fee, slip, input.funding, extra);
         row.family = report.family;
         stresses.push(row);
       });

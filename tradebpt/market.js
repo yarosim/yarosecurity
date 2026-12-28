@@ -395,9 +395,28 @@
   }
 
   fillPresets();
-  mountTape();
-  mountOverview();
-  mountChart("BITSTAMP:BTCUSD");
+  function startWidgets() {
+    mountTape();
+    mountOverview();
+    mountChart("BITSTAMP:BTCUSD");
+  }
+  var charts = document.getElementById("charts");
+  if (charts && "IntersectionObserver" in window) {
+    var seen = false;
+    var io = new IntersectionObserver(function (entries) {
+      if (seen) return;
+      if (entries.some(function (entry) { return entry.isIntersecting; })) {
+        seen = true;
+        io.disconnect();
+        startWidgets();
+      }
+    }, { rootMargin: "200px" });
+    io.observe(charts);
+  } else if (typeof requestIdleCallback === "function") {
+    requestIdleCallback(startWidgets, { timeout: 1500 });
+  } else {
+    setTimeout(startWidgets, 1);
+  }
   refresh(true);
   setInterval(function () {
     if (document.visibilityState === "visible") refresh(true);

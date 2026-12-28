@@ -1,0 +1,11 @@
+{
+  "name": "yarosecurity",
+  "private": true,
+  "description": "Static site checks and TraderFlo Playwright tests",
+  "scripts": {
+    "test:traderflo": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.57.0"
+  }
+}

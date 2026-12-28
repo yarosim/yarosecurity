@@ -27,8 +27,9 @@
 </head>
 <body class="desk">
 <a class="skip" href="#desk-main">Skip to the desk</a>
-<p class="banner">Paper trading — simulated, not financial advice. No wallet and no live orders.</p>
-<header class="desk-top">
+<header>
+<p class="banner" role="note">Paper trading — simulated, not financial advice. No wallet and no live orders.</p>
+<div class="desk-top">
   <div class="brand">
     <span class="mark" aria-hidden="true"></span>
     <div>
@@ -57,10 +58,11 @@
       </nav>
     </details>
   </div>
-</header>
-<div class="ticker" aria-label="Price ticker">
+</div>
+<div class="ticker" role="complementary" aria-label="Price ticker">
   <div class="ticker-track" id="ticker-track"><span>Waiting for prices</span></div>
 </div>
+</header>
 <main id="desk-main" class="desk-grid">
   <section class="panel agents" aria-labelledby="agents-title">
     <div class="tabs" role="tablist" aria-label="Agents">
@@ -87,7 +89,10 @@
     <div class="body" data-tab-panel="rules" hidden>
       <form id="rules-form" class="rules">
         <label>COPY USD<input id="cfg-copy" type="number" min="1" step="1" value="100"></label>
-        <label>BUY_FEE %<input id="cfg-fee" type="number" min="0" max="20" step="0.1" value="0.3"></label>
+        <label>FEE % PER SIDE<input id="cfg-fee" type="number" min="0" max="20" step="0.05" value="1.25"></label>
+        <label>SLIPPAGE % PER SIDE<input id="cfg-base-slip" type="number" min="0" max="20" step="0.05" value="0.5"></label>
+        <label>NETWORK USD / FILL<input id="cfg-network" type="number" min="0" max="1000" step="0.01" value="0"></label>
+        <label>MAX POOL SHARE %<input id="cfg-pool" type="number" min="0.1" max="50" step="0.1" value="2"></label>
         <label>SL %<input id="cfg-sl" type="number" min="0.1" step="0.1" value="20"></label>
         <label>TP %<input id="cfg-tp" type="number" min="0.1" step="0.1" value="40"></label>
         <label>MAX POSITION<input id="cfg-max" type="number" min="1" step="1" value="200"></label>
@@ -112,6 +117,7 @@
         <button type="button" class="btn ghost" id="reset-paper">Reset paper session</button>
       </div>
       <p id="cfg-note" class="muted">COPY is the paper dollars per bot entry. It does not follow a wallet. Stops run only while a bot is armed and this tab is open.</p>
+      <p class="muted">Cost defaults are assumptions: 1.25% fee per side (pump.fun paper-trade write-up), 0.50% extra slippage, $0 network fee, and a 2% pool-share cap. Pool impact uses size/(liquidity/2) and is an estimate. Simulated, not financial advice.</p>
     </div>
     <div class="body" data-tab-panel="log" hidden>
       <button type="button" class="btn ghost" id="export-log">Export log</button>
@@ -136,7 +142,7 @@
       <p class="muted">The sparkline above uses the same paper equity series.</p>
     </div>
     <div class="body" data-balance-panel="positions" hidden>
-      <div class="table-wrap"><table class="cards"><thead><tr><th>Token</th><th>Entry</th><th>Last</th><th>uP&amp;L</th><th></th></tr></thead><tbody id="pos-body"></tbody></table></div>
+      <div class="table-wrap"><table class="cards"><thead><tr><th>Token</th><th>Entry</th><th>Last</th><th>uP&amp;L</th><th>Action</th></tr></thead><tbody id="pos-body"></tbody></table></div>
     </div>
   </section>
   <section class="panel chart" aria-labelledby="chart-title">
@@ -167,6 +173,8 @@
         <button type="button" class="btn sell" id="paper-sell">Paper sell</button>
         <p id="trade-msg" class="muted">Simulated fill. Press ? for keyboard shortcuts.</p>
       </div>
+      <p id="cost-preview" class="muted">Select a pair to estimate simulated fill costs. Simulated, not financial advice.</p>
+      <p id="liq-warn" class="alert" hidden></p>
       <div id="ticket-box" class="gate" hidden>
         <p>Approval ticket: <strong id="ticket-status">waiting approval</strong></p>
         <p id="ticket-detail"></p>
@@ -213,7 +221,7 @@
       <button type="button" data-scan="blocked" role="tab" aria-selected="false">Blocked</button>
     </div>
     <p id="scan-note" class="muted" style="padding:0 8px">Loading</p>
-    <div class="body"><table class="cards"><thead><tr><th>Token</th><th>MC</th><th>Liq</th><th>Vol</th><th>Check</th><th></th></tr></thead><tbody id="scan-body"></tbody></table></div>
+      <div class="body"><table class="cards"><thead><tr><th>Token</th><th>MC</th><th>Liq</th><th>Vol</th><th>Check</th><th>Action</th></tr></thead><tbody id="scan-body"></tbody></table></div>
   </section>
   <section class="panel pairs" aria-labelledby="pairs-title">
     <div class="tabs" role="tablist">
@@ -240,8 +248,8 @@
       <p id="adv-stats" class="muted" hidden></p>
     </div>
   </section>
-</main>
 <p id="shortcut-help" class="help panel" hidden>Keys: B paper buy, S paper sell, R refresh, 1/2/3 sets $25/$50/$100, ? toggles this note. Bots only run while this tab is open.</p>
+</main>
 <div id="onboard" class="onboard" hidden>
   <div class="card" role="dialog" aria-labelledby="onboard-title" aria-modal="true">
     <h2 id="onboard-title">First paper trade</h2>
@@ -267,14 +275,15 @@
     <p><button type="button" class="btn ghost" id="onboard-back">Back</button> <button type="button" class="btn ghost" id="onboard-skip">Skip</button></p>
   </div>
 </div>
-<script src="pipeline.js"></script>
-<script src="tickets.js"></script>
-<script src="store.js"></script>
-<script src="schedule.js"></script>
-<script src="config.js"></script>
-<script src="app.js"></script>
+<script defer src="costs.js"></script>
+<script defer src="pipeline.js"></script>
+<script defer src="tickets.js"></script>
+<script defer src="store.js"></script>
+<script defer src="schedule.js"></script>
+<script defer src="config.js"></script>
+<script defer src="app.js"></script>
 <script src="vendor/lightweight-charts.standalone.production.js"></script>
-<script src="desk.js"></script>
-<script src="../utm.js"></script>
+<script defer src="desk.js"></script>
+<script defer src="../utm.js"></script>
 </body>
 </html>

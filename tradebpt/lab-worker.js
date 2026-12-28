@@ -1,4 +1,4 @@
-importScripts("indicators.js", "lab-engine.js");
+importScripts("indicators.js", "costs.js", "lab-engine.js");
 self.onmessage = function (event) {
   try {
     var result = self.TraderFloLab.runLab(event.data || {});

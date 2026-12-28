@@ -32,15 +32,19 @@
 <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
 <nav id="site-nav" class="nav" aria-label="Primary"><a href="desk.html">Desk</a><a href="lab.html" aria-current="page">Lab</a><a href="review.html">Review</a><a href="index.html">Markets</a><a href="pricing.html">Pricing</a></nav>
 <span class="plan-pill" data-plan-pill>Free</span>
-</div></header>
+</div>
 <p class="wrap disclaimer"><strong>Simulated.</strong> The lab replays rules on past prices. It is not a forecast and not financial advice.</p>
+</header>
 <main id="main" class="wrap">
 <h1>Strategy lab</h1>
 <p id="lab-tier" class="fine"></p>
-<p id="lab-note" class="source-note">Scout proposes one rule change per round. Judge replays fees, slippage, and the out-of-sample window. Risk kills a run above 120 trades per 30 days or a day worse than −4%.</p>
+<p id="lab-note" class="source-note">Scout proposes one rule change per round. Judge replays fees, slippage, network fees, and the out-of-sample window. Defaults are assumptions: 1.25% fee and 0.50% slippage per side. Risk kills a run above 120 trades per 30 days or a day worse than −4%. Simulated, not financial advice.</p>
 <div class="form-actions">
 <label>Market <select id="lab-market"><option value="BTC-USD">BTC-USD daily</option><option value="ETH-USD">ETH-USD daily</option></select></label>
 <label>Allocator <select id="lab-method"><option value="equal">Equal weight</option><option value="inverse-vol">Inverse vol</option><option value="min-variance">Min variance</option></select></label>
+<label>Fee % per side <input id="lab-fee" type="number" min="0" max="20" step="0.01" value="1.25"></label>
+<label>Slippage % per side <input id="lab-slip" type="number" min="0" max="20" step="0.01" value="0.5"></label>
+<label>Network USD per fill <input id="lab-network" type="number" min="0" max="1000" step="0.01" value="0"></label>
 <button type="button" class="btn" id="lab-run">Run lab</button>
 <button type="button" class="btn ghost" id="lab-export" hidden>Export tearsheet</button>
 </div>
@@ -51,12 +55,13 @@
 <p id="lab-alloc" class="gate" hidden></p>
 </main>
 <footer class="site-footer"><div class="wrap"><a href="desk.html">Desk</a> · <a href="pricing.html">Pricing</a></div></footer>
-<script src="config.js"></script>
-<script src="app.js"></script>
-<script src="indicators.js"></script>
-<script src="tearsheet.js"></script>
-<script src="portfolio.js"></script>
-<script src="lab.js"></script>
-<script src="../utm.js"></script>
+<script defer src="config.js"></script>
+<script defer src="costs.js"></script>
+<script defer src="app.js"></script>
+<script defer src="indicators.js"></script>
+<script defer src="tearsheet.js"></script>
+<script defer src="portfolio.js"></script>
+<script defer src="lab.js"></script>
+<script defer src="../utm.js"></script>
 </body>
 </html>

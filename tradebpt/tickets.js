@@ -113,7 +113,14 @@
     var qty = Number(ticket.qty);
     var liq = Number(market.liq);
     var notional = qty * mkt;
-    var room = liq > 0 ? liq * 0.25 : notional;
+    var costs = (typeof root !== "undefined" && root.TraderFloCosts) ? root.TraderFloCosts.load() : { maxPoolPct: 2, slipPct: 0.5, feePct: 1.25, networkUsd: 0 };
+    var maxShare = (costs.maxPoolPct || 2) / 100;
+    var room = liq > 0 ? liq * maxShare : notional;
+    if (liq > 0 && notional > room) {
+      ticket.status = "rejected";
+      ticket.reason = "ticket exceeds " + (costs.maxPoolPct || 2) + "% of estimated pool liquidity";
+      return { ok: false, ticket: ticket, error: ticket.reason };
+    }
     var fillQty = notional <= room ? qty : room / mkt;
     var filled = roundDown(String(fillQty), ticket.step);
     var filledN = Number(filled);
@@ -125,7 +132,13 @@
     var leftover = roundDown(String(Math.max(0, qty - filledN)), ticket.step);
     ticket.filledQty = filled;
     ticket.canceledQty = leftover;
-    ticket.fillPrice = String(mkt);
+    var impact = liq > 0 ? notional / (liq / 2) : 0;
+    var slip = (Number(costs.slipPct) || 0) / 100 + impact;
+    var fillPx = ticket.side === "sell" ? mkt * (1 - slip) : mkt * (1 + slip);
+    ticket.fillPrice = String(fillPx);
+    ticket.impactPct = impact * 100;
+    ticket.slipPct = costs.slipPct;
+    ticket.networkUsd = costs.networkUsd;
     ticket.status = Number(leftover) > 0 ? "partially filled" : "filled";
     return { ok: true, ticket: ticket };
   }
