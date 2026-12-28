@@ -26,7 +26,7 @@
 (function (root) {
   "use strict";
 
-  var KEY = "traderflo_costs_v1";
+  var STORE_ID = "traderflo_costs_v1";
   var DEFAULTS = Object.freeze({
     feePct: 1.25,
     slipPct: 0.5,
@@ -55,7 +55,7 @@
   function load() {
     try {
       if (typeof localStorage === "undefined") return normalize(DEFAULTS);
-      var raw = localStorage.getItem(KEY);
+      var raw = localStorage.getItem(STORE_ID);
       if (!raw) return normalize(DEFAULTS);
       return normalize(JSON.parse(raw));
     } catch (e) {
@@ -66,7 +66,7 @@
   function save(input) {
     var next = normalize(input);
     try {
-      if (typeof localStorage !== "undefined") localStorage.setItem(KEY, JSON.stringify(next));
+      if (typeof localStorage !== "undefined") localStorage.setItem(STORE_ID, JSON.stringify(next));
     } catch (e) { /* private mode */ }
     return next;
   }
@@ -232,7 +232,7 @@
   }
 
   root.TraderFloCosts = {
-    KEY: KEY,
+    STORE_ID: STORE_ID,
     DEFAULTS: DEFAULTS,
     normalize: normalize,
     load: load,
